@@ -1,6 +1,27 @@
 {
-  "updatedAt": 1796393584715,
-  "transactions": [],
+  "updatedAt": 1796393647620,
+  "transactions": [
+    {
+      "id": "tx-1796393624743-hn0i",
+      "type": "income",
+      "description": "Salário",
+      "amount": 3500,
+      "date": "2026-12-03",
+      "category": "pro_labore_mx92b0zi",
+      "bucket": "essential",
+      "note": ""
+    },
+    {
+      "id": "tx-1796393647013-o25a",
+      "type": "income",
+      "description": "Salário",
+      "amount": 10000,
+      "date": "2026-12-15",
+      "category": "salary",
+      "bucket": "essential",
+      "note": ""
+    }
+  ],
   "goals": [],
   "emergencyReserve": {
     "monthlyCost": 0,
