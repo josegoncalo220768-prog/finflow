@@ -2447,7 +2447,8 @@
       // Envia dados.json e opcionalmente index.html para o GitHub
       async function pushUpdatedFilesToGitHub(isManual) {
         unlockAllPanelButtons();
-        if (!ghConfig.token) {
+        // Com senha ativa, o envio é sempre pelo servidor (token antigo no aparelho é ignorado)
+        if (!ghConfig.token || (SAVE_ENDPOINT && lockEnabled)) {
           return pushViaServer(isManual);
         }
 
