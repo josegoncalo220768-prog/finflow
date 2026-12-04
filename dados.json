@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1796407207303,
+  "updatedAt": 1796407731117,
   "transactions": [
     {
       "id": "tx-1796393624743-hn0i",
@@ -24,11 +24,21 @@
     {
       "id": "tx-1796396015952-4dl5",
       "type": "income",
-      "description": "Lucro",
+      "description": "Salário",
       "amount": 2000,
       "date": "2026-12-23",
-      "category": "salary",
+      "category": "lucro_mx92bwed",
       "bucket": "essential",
+      "note": ""
+    },
+    {
+      "id": "tx-1796407730504-mqi7",
+      "type": "expense",
+      "description": "Cartão de Crédito",
+      "amount": 4500,
+      "date": "2026-12-20",
+      "category": "shopping",
+      "bucket": "lifestyle",
       "note": ""
     }
   ],
