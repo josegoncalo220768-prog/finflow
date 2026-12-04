@@ -1356,6 +1356,71 @@
       }
       let pendingWriteAuth = null; // prova da senha anterior, usada no 1º envio após alterar a senha
 
+      // ---- Controle de versão entre aparelhos ----
+      // lastRemoteIv: versão do servidor sobre a qual este aparelho está trabalhando.
+      // localDirty: há alterações deste aparelho ainda não enviadas.
+      const REMOTE_BASE_KEY = 'goneleni_remote_base_v1';
+      const DIRTY_KEY = 'goneleni_dirty_v1';
+      let lastRemoteIv = null;
+      let remoteBasePayload = null;
+      let localDirty = safeStorage.getItem(DIRTY_KEY) === '1';
+      let mergeAttempts = 0;
+      let remoteGen = 0; // muda a cada envio/recebimento; descarta leituras que ficaram velhas no caminho
+
+      function setDirty(value) {
+        localDirty = !!value;
+        safeStorage.setItem(DIRTY_KEY, localDirty ? '1' : '0');
+      }
+      function setRemoteBase(env, payload) {
+        remoteGen++;
+        lastRemoteIv = env && env.iv ? String(env.iv) : null;
+        remoteBasePayload = payload ? JSON.parse(JSON.stringify(payload)) : null;
+        try { if (env) safeStorage.setItem(REMOTE_BASE_KEY, JSON.stringify(env)); } catch (e) {}
+      }
+      async function loadRemoteBase() {
+        if (!cryptoKey) return;
+        try {
+          const env = JSON.parse(safeStorage.getItem(REMOTE_BASE_KEY) || 'null');
+          if (!isEnvelope(env)) return;
+          const payload = await decryptEnvelope(env, cryptoKey);
+          lastRemoteIv = String(env.iv);
+          remoteBasePayload = payload;
+        } catch (e) {}
+      }
+
+      // Junta alterações: parte da versão do servidor e aplica o que este aparelho
+      // mudou em relação à versão em que se baseou (inclusões, edições e exclusões).
+      function mergeById(baseArr, localArr, remoteArr) {
+        const index = function (arr) {
+          const m = new Map();
+          (arr || []).forEach(function (x) { if (x && x.id != null) m.set(String(x.id), x); });
+          return m;
+        };
+        const B = index(baseArr), L = index(localArr), R = index(remoteArr);
+        const out = new Map(R);
+        L.forEach(function (item, id) {
+          const b = B.get(id);
+          if (!b || JSON.stringify(b) !== JSON.stringify(item)) out.set(id, item);
+        });
+        B.forEach(function (item, id) { if (!L.has(id)) out.delete(id); });
+        return Array.from(out.values());
+      }
+      function mergePayloads(base, local, remote) {
+        base = base || {};
+        const cc = function (p, k) { return (p && p.customCategories && p.customCategories[k]) || []; };
+        return {
+          updatedAt: Date.now(),
+          transactions: mergeById(base.transactions, local.transactions, remote.transactions),
+          goals: mergeById(base.goals, local.goals, remote.goals),
+          emergencyReserve: JSON.stringify(local.emergencyReserve) !== JSON.stringify(base.emergencyReserve)
+            ? local.emergencyReserve : remote.emergencyReserve,
+          customCategories: {
+            expense: mergeById(cc(base, 'expense'), cc(local, 'expense'), cc(remote, 'expense')),
+            income: mergeById(cc(base, 'income'), cc(local, 'income'), cc(remote, 'income'))
+          }
+        };
+      }
+
       async function encryptPayload(payload) {
         const iv = crypto.getRandomValues(new Uint8Array(12));
         const plain = new TextEncoder().encode(JSON.stringify(payload));
@@ -1443,6 +1508,7 @@
         const ts = Date.now();
         state.lastUpdatedAt = ts;
         lastKnownRemoteUpdatedAt = Math.max(lastKnownRemoteUpdatedAt, ts);
+        if (ghConfig.enabled && (ghConfig.token || (SAVE_ENDPOINT && lockEnabled && isUnlocked))) setDirty(true);
         persistLocal().then(function (stored) {
           if (!stored) return;
           if (syncChannel) {
@@ -1454,7 +1520,7 @@
       }
 
       // Recebe dados de qualquer origem (dados.json, outra aba, Firebase) e aplica se forem mais novos
-      async function ingestIncoming(obj) {
+      async function ingestIncoming(obj, authoritative) {
         if (!obj || typeof obj !== 'object') return false;
         if (isEnvelope(obj)) {
           markLockEnabled();
@@ -1464,8 +1530,15 @@
             if (authBooted) showAuthScreen('login');
             return false;
           }
-          // Senha alterada em outro aparelho (salt diferente) vale mesmo se o arquivo for mais antigo
-          if (isUnlocked && ts <= lastKnownRemoteUpdatedAt && sameSalt(obj)) return false;
+          // Senha alterada em outro aparelho (salt diferente) sempre é tratada
+          if (isUnlocked && sameSalt(obj)) {
+            if (authoritative) {
+              if (String(obj.iv) === lastRemoteIv) return false; // já está nesta versão
+              if (localDirty) return false; // envio pendente vai juntar as alterações
+            } else if (ts <= lastKnownRemoteUpdatedAt) {
+              return false;
+            }
+          }
           try {
             const payload = await decryptEnvelope(obj, cryptoKey);
             if (!sameSalt(obj)) {
@@ -1473,6 +1546,7 @@
               cryptoIter = Number(obj.kdf.iter) || PBKDF2_ITER;
             }
             isUnlocked = true;
+            if (authoritative) setRemoteBase(obj, payload);
             applySerializablePayload(payload);
             renderAll();
             return true;
@@ -1641,6 +1715,7 @@
           return;
         }
         if (await restoreRememberedKey()) {
+          await loadRemoteBase();
           if (pendingEnvelope) {
             try {
               const payload = await decryptEnvelope(pendingEnvelope, cryptoKey);
@@ -1667,6 +1742,7 @@
         }
         authBooted = true;
         decideAuthScreen();
+        if (isUnlocked && localDirty) scheduleGitHubAutoPush(); // alterações que ficaram sem enviar
       }
 
       async function keysEqual(a, b) {
@@ -1723,9 +1799,11 @@
             lastKnownRemoteUpdatedAt = 0;
             applySerializablePayload(payload);
             await rememberAuth(remember);
+            await loadRemoteBase();
             renderAll();
             hideAuthScreen();
             showToast('Bem-vindo!');
+            fetchRemoteFeed(remoteFeedUrl, false);
           } else if (authMode === 'setup') {
             cryptoSalt = crypto.getRandomValues(new Uint8Array(16));
             cryptoIter = PBKDF2_ITER;
@@ -1828,10 +1906,10 @@
         const footerInd = document.getElementById('storage-mode-indicator');
 
         if (dot) {
-          dot.className = 'w-2 h-2 rounded-full shrink-0 ' + (mode === 'syncing' ? 'bg-amber-500' : 'bg-emerald-500');
+          dot.className = 'w-2 h-2 rounded-full shrink-0 ' + (mode === 'syncing' ? 'bg-amber-500' : (mode === 'error' ? 'bg-rose-500' : 'bg-emerald-500'));
         }
         if (label) {
-          label.textContent = mode === 'syncing' ? 'Atualizando...' : 'Sincronizado';
+          label.textContent = mode === 'syncing' ? 'Atualizando...' : (mode === 'error' ? 'Sem conexão' : 'Sincronizado');
         }
         if (badge) {
           badge.textContent = mode === 'syncing' ? 'Buscando...' : 'Automático';
@@ -2098,6 +2176,22 @@
         let newestTs = -1;
         let foundAny = false;
 
+        // 1º: servidor (lê o GitHub na hora; não depende do cache do site)
+        if (SAVE_ENDPOINT) {
+          try {
+            const genBefore = remoteGen;
+            const fromServer = await fetchJsonCandidate(SAVE_ENDPOINT);
+            if (fromServer) {
+              const okServer = remoteGen === genBefore ? await ingestIncoming(fromServer, true) : false;
+              const t = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+              updateSyncStatusUI('synced', (okServer ? 'Atualizado às ' : 'Verificado às ') + t);
+              if (isManual) showToast(okServer ? 'Lançamentos atualizados com sucesso!' : 'Dados já estão na versão mais recente.');
+              unlockAllPanelButtons();
+              return;
+            }
+          } catch (e) {}
+        }
+
         for (let i = 0; i < urlsToTry.length; i++) {
           try {
             const candidate = await fetchJsonCandidate(urlsToTry[i]);
@@ -2124,8 +2218,8 @@
           updateSyncStatusUI('synced', 'Verificado às ' + timeNow);
           if (isManual) showToast('Dados já estão na versão mais recente.');
         } else {
-          updateSyncStatusUI('synced', 'Sincronização automática ativa');
-          if (isManual) showToast('Nenhuma fonte externa encontrada no momento.', true);
+          updateSyncStatusUI('error', 'Sem conexão com o servidor');
+          if (isManual) showToast('Sem conexão com o servidor no momento.', true);
         }
         unlockAllPanelButtons();
       }
@@ -2255,6 +2349,34 @@
         }
       }
 
+      // Outro aparelho gravou antes: junta as alterações das duas versões e envia de novo
+      async function mergeWithServerAndRetry(isManual) {
+        mergeAttempts++;
+        if (mergeAttempts > 3) {
+          mergeAttempts = 0;
+          updateGitHubUI('Não foi possível juntar as alterações. Tente novamente.', 'error');
+          return false;
+        }
+        updateGitHubUI('Juntando com alterações de outro aparelho...', 'syncing');
+        const remoteEnv = await fetchJsonCandidate(SAVE_ENDPOINT);
+        if (!isEnvelope(remoteEnv)) throw new Error('não foi possível ler os dados do servidor');
+        let remotePayload;
+        try {
+          remotePayload = await decryptEnvelope(remoteEnv, cryptoKey);
+        } catch (e) {
+          lockApp('A senha foi alterada em outro aparelho. Entre com a nova senha.');
+          return false;
+        }
+        const localPayload = buildSerializablePayload(state.lastUpdatedAt || Date.now());
+        const merged = mergePayloads(remoteBasePayload, localPayload, remotePayload);
+        setRemoteBase(remoteEnv, remotePayload);
+        applySerializablePayload(merged);
+        renderAll();
+        saveState(); // grava a versão juntada e agenda novo envio sobre a versão atual do servidor
+        if (isManual) showToast('Alterações de outro aparelho foram incorporadas.');
+        return true;
+      }
+
       // Envia o dados.json protegido pelo servidor (sem token no aparelho)
       async function pushViaServer(isManual) {
         if (!SAVE_ENDPOINT) return false;
@@ -2268,7 +2390,8 @@
         updateGitHubUI('Enviando alterações pelo servidor...', 'syncing');
         try {
           await persistChain;
-          const envelope = await buildStoredObject();
+          const pushedPayload = buildSerializablePayload(state.lastUpdatedAt || Date.now());
+          const envelope = await encryptPayload(pushedPayload);
           const auth = pendingWriteAuth || { proof: await writeProofFor(cryptoKey), rawKey: bytesToB64(await crypto.subtle.exportKey('raw', cryptoKey)) };
           const post = function (extra) {
             const headers = { 'Content-Type': 'application/json' };
@@ -2276,7 +2399,7 @@
             return fetch(SAVE_ENDPOINT, {
               method: 'POST',
               headers: headers,
-              body: JSON.stringify(Object.assign({ envelope: envelope, proof: auth.proof }, extra || {}))
+              body: JSON.stringify(Object.assign({ envelope: envelope, proof: auth.proof, baseIv: lastRemoteIv || undefined }, extra || {}))
             });
           };
           let resp = await post();
@@ -2288,15 +2411,16 @@
           try { result = await resp.json(); } catch (e) {}
           if (resp.ok) {
             pendingWriteAuth = null;
+            mergeAttempts = 0;
+            setRemoteBase(envelope, pushedPayload);
+            if (state.lastUpdatedAt === pushedPayload.updatedAt) setDirty(false);
             const timeNow = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
             updateGitHubUI('Enviado às ' + timeNow + ' (Render em atualização)', 'ok');
             if (isManual) showToast('Dados enviados! Render atualizando...');
             return true;
           }
           if (resp.status === 409 && result.error === 'stale') {
-            updateGitHubUI('Há dados mais novos de outro aparelho; atualizando...', 'error');
-            fetchRemoteFeed(remoteFeedUrl, false);
-            return false;
+            return mergeWithServerAndRetry(isManual);
           }
           if (resp.status === 403 && result.error === 'proof') {
             updateGitHubUI('Envio recusado: a senha foi alterada em outro aparelho.', 'error');
@@ -2337,6 +2461,10 @@
             'chore(gon-eleni): atualizar ' + (ghConfig.dataPath || 'dados.json') + ' em ' + new Date().toISOString()
           );
 
+          if (isEnvelope(storedObj)) {
+            try { setRemoteBase(storedObj, await decryptEnvelope(storedObj, cryptoKey)); } catch (e) {}
+          }
+          if (Number(storedObj.updatedAt) === state.lastUpdatedAt) setDirty(false);
           const timeNow = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
           const msg = 'Enviado para ' + ghConfig.owner + '/' + ghConfig.repo + ' às ' + timeNow + ' (Render em atualização)';
           updateGitHubUI(msg, 'ok');
@@ -3133,7 +3261,7 @@
           if (document.visibilityState === 'visible' && !isPushingToGitHub) {
             fetchRemoteFeed(remoteFeedUrl, false);
           }
-        }, 10000);
+        }, 15000);
 
         // Captura evento de instalação de PWA (Chrome / Edge / Android / Desktop)
         window.addEventListener('beforeinstallprompt', function (e) {
