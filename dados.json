@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1796394133999,
+  "updatedAt": 1796394206996,
   "transactions": [
     {
       "id": "tx-1796393624743-hn0i",
@@ -17,6 +17,16 @@
       "description": "Salário",
       "amount": 10000,
       "date": "2026-12-15",
+      "category": "salary",
+      "bucket": "essential",
+      "note": ""
+    },
+    {
+      "id": "tx-1796394206395-1qjr",
+      "type": "income",
+      "description": "Salário",
+      "amount": 2000,
+      "date": "2026-12-30",
       "category": "salary",
       "bucket": "essential",
       "note": ""
