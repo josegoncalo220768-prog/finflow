@@ -1381,6 +1381,38 @@
         } catch (e) {}
       }
 
+      // Compara o conteúdo (ignorando a data de gravação) com a última versão recebida do servidor.
+      // Se houver diferença que não foi enviada, marca para envio. Recupera aparelhos que
+      // ficaram com alterações presas (versões anteriores do app).
+      function stableStringify(v) {
+        if (Array.isArray(v)) return '[' + v.map(stableStringify).join(',') + ']';
+        if (v && typeof v === 'object') {
+          return '{' + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ':' + stableStringify(v[k]); }).join(',') + '}';
+        }
+        return JSON.stringify(v === undefined ? null : v);
+      }
+      function contentSignature(p) {
+        p = p || {};
+        return stableStringify({
+          transactions: p.transactions || [],
+          goals: p.goals || [],
+          emergencyReserve: {
+            monthlyCost: Number(p.emergencyReserve && p.emergencyReserve.monthlyCost) || 0,
+            months: parseInt(p.emergencyReserve && p.emergencyReserve.months, 10) || 6,
+            currentSaved: Number(p.emergencyReserve && p.emergencyReserve.currentSaved) || 0
+          },
+          customCategories: p.customCategories || { expense: [], income: [] }
+        });
+      }
+      function detectUnsentChanges() {
+        if (!isUnlocked || localDirty || !remoteBasePayload || !SAVE_ENDPOINT) return false;
+        const local = buildSerializablePayload(state.lastUpdatedAt || Date.now());
+        if (contentSignature(local) === contentSignature(remoteBasePayload)) return false;
+        setDirty(true);
+        scheduleGitHubAutoPush();
+        return true;
+      }
+
       // Junta alterações: parte da versão do servidor e aplica o que este aparelho
       // mudou em relação à versão em que se baseou (inclusões, edições e exclusões).
       function mergeById(baseArr, localArr, remoteArr) {
@@ -1526,7 +1558,7 @@
           // Senha alterada em outro aparelho (salt diferente) sempre é tratada
           if (isUnlocked && sameSalt(obj)) {
             if (authoritative) {
-              if (String(obj.iv) === lastRemoteIv) return false; // já está nesta versão
+              if (String(obj.iv) === lastRemoteIv) { detectUnsentChanges(); return false; } // já está nesta versão
               if (localDirty) return false; // envio pendente vai juntar as alterações
             } else if (ts <= lastKnownRemoteUpdatedAt) {
               return false;
@@ -1736,6 +1768,7 @@
         authBooted = true;
         decideAuthScreen();
         if (isUnlocked && localDirty) scheduleGitHubAutoPush(); // alterações que ficaram sem enviar
+        else detectUnsentChanges();
       }
 
       async function keysEqual(a, b) {
