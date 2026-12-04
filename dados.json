@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1796389036207,
+  "updatedAt": 1796389106514,
   "transactions": [
     {
       "id": "tx-1796349009637-nbcf",
@@ -49,16 +49,6 @@
       "date": "2026-12-26",
       "category": "outros",
       "bucket": "lifestyle",
-      "note": ""
-    },
-    {
-      "id": "tx-1796389035300-bx6g",
-      "type": "expense",
-      "description": "Condomínio",
-      "amount": 800,
-      "date": "2026-12-05",
-      "category": "housing",
-      "bucket": "essential",
       "note": ""
     }
   ],
