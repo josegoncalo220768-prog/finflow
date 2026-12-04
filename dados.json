@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1796389543028,
+  "updatedAt": 1796389830972,
   "transactions": [
     {
       "id": "tx-1796349009637-nbcf",
@@ -79,6 +79,16 @@
       "date": "2026-12-04",
       "category": "dividends",
       "bucket": "essential",
+      "note": ""
+    },
+    {
+      "id": "tx-1796389830057-y4c6",
+      "type": "expense",
+      "description": "Aposentadoria",
+      "amount": 3800,
+      "date": "2026-12-04",
+      "category": "other_expense",
+      "bucket": "lifestyle",
       "note": ""
     }
   ],
