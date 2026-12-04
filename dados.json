@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1796393497119,
+  "updatedAt": 1796393584715,
   "transactions": [],
   "goals": [],
   "emergencyReserve": {
@@ -28,6 +28,18 @@
       {
         "id": "pro_labore_mx92b0zi",
         "label": "Pró-Labore",
+        "color": "#0ea5e9",
+        "custom": true
+      },
+      {
+        "id": "lucro_mx92bwed",
+        "label": "Lucro",
+        "color": "#0ea5e9",
+        "custom": true
+      },
+      {
+        "id": "beneficio_inss_mx92cwkr",
+        "label": "Benefício INSS",
         "color": "#0ea5e9",
         "custom": true
       }
