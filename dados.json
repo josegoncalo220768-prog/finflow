@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1796389220078,
+  "updatedAt": 1796389451142,
   "transactions": [
     {
       "id": "tx-1796349009637-nbcf",
@@ -58,6 +58,16 @@
       "amount": 1000,
       "date": "2026-12-05",
       "category": "housing",
+      "bucket": "essential",
+      "note": ""
+    },
+    {
+      "id": "tx-1796389450230-mu4e",
+      "type": "income",
+      "description": "Aplicação",
+      "amount": 10000,
+      "date": "2026-12-04",
+      "category": "dividends",
       "bucket": "essential",
       "note": ""
     }
