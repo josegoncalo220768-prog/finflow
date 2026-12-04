@@ -113,16 +113,9 @@
           <span class="hidden md:inline">Instalar App</span>
         </button>
 
-        <button type="button" id="open-sync-modal-btn" title="Atualizar dados / Fonte remota / Backup" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 text-xs font-semibold px-3 py-2.5 rounded-xl transition cursor-pointer">
+        <button type="button" id="open-sync-modal-btn" title="Configurações de envio automático e backup" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 text-xs font-semibold px-3 py-2.5 rounded-xl transition cursor-pointer">
           <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-          <span id="sync-header-label" class="hidden sm:inline">Dados &amp; Nuvem</span>
-        </button>
-
-        <button type="button" id="header-account-btn" title="Conta / Tela de Login" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 text-xs font-semibold px-3 py-2.5 rounded-xl transition cursor-pointer">
-          <svg class="w-3.5 h-3.5 text-slate-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-          </svg>
-          <span id="account-header-label" class="hidden md:inline max-w-[120px] truncate">Entrar</span>
+          <span id="sync-header-label" class="hidden sm:inline">Sincronizado</span>
         </button>
 
         <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
@@ -697,67 +690,17 @@
   <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-6 lg:px-8 mt-auto">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
       <span><strong>FinFlow</strong> — Planejamento Financeiro Pessoal &amp; App Instalável (PWA)</span>
-      <span id="storage-mode-indicator">Armazenamento local ativo</span>
+      <span id="storage-mode-indicator">Sincronização automática ativa</span>
     </div>
   </footer>
 
-  <!-- ==================== TELA DE LOGIN / ACESSO ==================== -->
-  <div id="login-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
-    <div class="modal-card bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="bg-slate-900 text-white px-6 py-5 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white font-extrabold text-base shrink-0">
-            FF
-          </div>
-          <div>
-            <h3 id="login-modal-title" class="text-base font-extrabold tracking-tight">Entrar no FinFlow</h3>
-            <p class="text-[11px] text-slate-300">Acesse sua conta e sincronize PC e Celular</p>
-          </div>
-        </div>
-        <button type="button" id="close-login-modal-btn" class="text-slate-400 hover:text-white p-1.5 rounded-lg cursor-pointer" aria-label="Fechar">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <form id="login-form" novalidate class="p-6 space-y-4">
-        <div id="login-form-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
-
-        <div>
-          <label for="login-email" class="block text-xs font-semibold text-slate-700 mb-1">Seu E-mail ou Identificador *</label>
-          <input type="text" id="login-email" placeholder="Ex: voce@email.com ou meu-nome" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" />
-        </div>
-
-        <div>
-          <label for="login-space-key" class="block text-xs font-semibold text-slate-700 mb-1">Código de Sincronização (Mesmo nos aparelhos)</label>
-          <input type="text" id="login-space-key" placeholder="Ex: familia-finflow-2026 (opcional)" class="w-full px-3.5 py-2.5 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" />
-          <p class="text-[11px] text-slate-400 mt-1">Se deixar em branco, geramos um código automaticamente com base no seu acesso.</p>
-        </div>
-
-        <div class="pt-2 flex flex-col gap-2">
-          <button type="submit" id="login-submit-btn" class="w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
-            <span>Entrar e Sincronizar</span>
-          </button>
-
-          <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-            <button type="button" id="login-guest-btn" class="font-semibold text-slate-600 hover:text-slate-900 py-1 cursor-pointer">
-              Continuar sem login (Local)
-            </button>
-            <button type="button" id="logout-session-btn" class="hidden font-semibold text-rose-600 hover:text-rose-800 py-1 cursor-pointer">
-              Sair da conta
-            </button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: SINCRONIZAÇÃO ENTRE APARELHOS & INSTALADOR ==================== -->
+  <!-- ==================== MODAL: CONFIGURAÇÕES DE ATUALIZAÇÃO AUTOMÁTICA & APP ==================== -->
   <div id="sync-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
     <div class="modal-card bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
-          <h3 id="sync-modal-title" class="text-base font-bold text-slate-900">Acesso Automático, Dados Atualizados &amp; App</h3>
-          <p class="text-[11px] text-slate-500">Abra em qualquer aparelho sem precisar configurar código manual</p>
+          <h3 id="sync-modal-title" class="text-base font-bold text-slate-900">Atualização Automática &amp; App</h3>
+          <p class="text-[11px] text-slate-500">Todos os lançamentos são carregados e atualizados automaticamente ao abrir a URL</p>
         </div>
         <button type="button" id="close-sync-modal-btn" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg cursor-pointer" aria-label="Fechar">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -770,39 +713,34 @@
         <!-- Fonte Automática de Dados Atualizados via URL (ex: dados.json no Render/GitHub) -->
         <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200/80 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-blue-900">1. Fonte Automática de Dados Atualizados (URL JSON)</span>
-            <span id="sync-badge-state" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Pronto</span>
+            <span class="text-xs font-bold text-blue-900">1. Leitura Automática ao Abrir a URL</span>
+            <span id="sync-badge-state" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Automático</span>
           </div>
           <p class="text-xs text-slate-600 leading-relaxed">
-            Informe uma URL pública de JSON (por exemplo <code>./dados.json</code> no seu site do Render ou link raw do GitHub). Ao abrir o site em qualquer aparelho, os dados dessa URL são buscados automaticamente sem precisar digitar código.
+            Ao abrir o site em qualquer aparelho, os lançamentos são buscados automaticamente de <code>./dados.json</code> e do repositório configurado, sem login e sem precisar clicar para atualizar.
           </p>
           <div class="flex flex-col sm:flex-row gap-2">
-            <input type="text" id="remote-feed-url" placeholder="./dados.json ou https://..." class="flex-1 px-3.5 py-2 text-xs sm:text-sm font-mono bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input type="text" id="remote-feed-url" placeholder="./dados.json" class="flex-1 px-3.5 py-2 text-xs sm:text-sm font-mono bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
             <button type="button" id="save-remote-feed-btn" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition cursor-pointer shrink-0">
-              Salvar &amp; Atualizar
+              Salvar URL
             </button>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <span id="sync-last-update-label" class="text-[11px] text-slate-500">Salvamento automático no navegador ativo</span>
-            <div class="flex items-center gap-2">
-              <button type="button" id="clear-remote-feed-btn" class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-white/80 rounded-lg transition cursor-pointer">
-                Limpar URL
-              </button>
-              <button type="button" id="refresh-remote-feed-btn" class="px-3 py-1.5 text-xs font-semibold bg-white hover:bg-slate-100 text-blue-700 border border-blue-200 rounded-lg transition cursor-pointer">
-                Buscar Agora
-              </button>
-            </div>
+            <span id="sync-last-update-label" class="text-[11px] text-slate-500">Atualização automática ativa</span>
+            <button type="button" id="refresh-remote-feed-btn" class="px-3 py-1.5 text-xs font-semibold bg-white hover:bg-slate-100 text-blue-700 border border-blue-200 rounded-lg transition cursor-pointer">
+              Atualizar Agora
+            </button>
           </div>
         </div>
 
         <!-- Envio Automático para o GitHub (Gatilho de Deploy no Render) -->
         <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200/80 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-indigo-950">1B. Envio Automático Após Atualizações (GitHub &rarr; Render)</span>
-            <span id="github-auto-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">Desativado</span>
+            <span class="text-xs font-bold text-indigo-950">2. Envio Automático Após Novos Lançamentos (GitHub &rarr; Render)</span>
+            <span id="github-auto-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Auto Ativo</span>
           </div>
           <p class="text-xs text-slate-600 leading-relaxed">
-            Configure seu repositório e token do GitHub para que, após cada alteração nos seus dados, o sistema envie automaticamente <code>dados.json</code> (e opcionalmente <code>index.html</code>) para o GitHub, atualizando seu site no Render sem precisar enviar arquivos na mão.
+            Sempre que você criar, editar ou excluir um lançamento, o arquivo <code>dados.json</code> é enviado automaticamente ao GitHub para refletir em todos os aparelhos.
           </p>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -831,17 +769,17 @@
 
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
             <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
-              <input type="checkbox" id="gh-auto-push-enabled" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <input type="checkbox" id="gh-auto-push-enabled" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
               <span>Enviar automaticamente após alterações</span>
             </label>
-            <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
-              <input type="checkbox" id="gh-include-html" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span>Enviar também <code>index.html</code></span>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+              <input type="checkbox" id="gh-include-html" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <span>Enviar também <code>index.html</code> atualizado</span>
             </label>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <span id="gh-push-status-text" class="text-[11px] text-slate-500">Aguardando configuração do GitHub</span>
+            <span id="gh-push-status-text" class="text-[11px] text-slate-500">Envio automático ativado</span>
             <div class="flex items-center gap-2">
               <button type="button" id="save-gh-config-btn" class="px-3.5 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white rounded-lg transition cursor-pointer">
                 Salvar Config
@@ -856,7 +794,7 @@
         <!-- Como Instalar no Celular / PC após publicar no Render -->
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-800">2. Instalar como Aplicativo (Render + Celular)</span>
+            <span class="text-xs font-bold text-slate-800">3. Instalar como Aplicativo (Render + Celular)</span>
             <button type="button" id="modal-install-pwa-btn" class="hidden px-3 py-1 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg cursor-pointer">
               Instalar Agora
             </button>
@@ -872,8 +810,7 @@
 
         <!-- Backup / Transferência Manual via JSON -->
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-          <span class="block text-xs font-bold text-slate-800">3. Exportar ou Importar Dados (Arquivo JSON)</span>
-          <p class="text-xs text-slate-500">Baixe seus dados atualizados (você pode até salvar como <code>dados.json</code> no seu repositório do GitHub para o Render servir automaticamente) ou importe em outro aparelho.</p>
+          <span class="block text-xs font-bold text-slate-800">4. Exportar ou Importar Dados (Arquivo JSON)</span>
           <div class="flex flex-wrap gap-2">
             <button type="button" id="export-json-backup-btn" class="px-3.5 py-2 text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white rounded-xl transition cursor-pointer">
               Baixar Dados (.json)
@@ -1069,8 +1006,8 @@
       // 1. WRAPPER SEGURO DE ARMAZENAMENTO (FALLBACK EM MEMÓRIA PARA IFRAMES RESTRITOS)
       const STORAGE_KEY = 'finflow_clean_v2';
       const SYNC_CONFIG_KEY = 'finflow_sync_config_v1';
-      const AUTH_SESSION_KEY = 'finflow_auth_session_v1';
       const GH_CONFIG_KEY = 'finflow_github_autopush_v1';
+      const DEFAULT_SYNC_SPACE = 'finflow-josegoncalo220768-prog';
       const memoryStorage = {};
       let usingMemoryFallback = false;
       let deferredInstallPrompt = null;
@@ -1082,746 +1019,25 @@
       let remoteFeedUrl = './dados.json';
       let autoPushTimer = null;
       let isPushingToGitHub = false;
+      let lastKnownRemoteUpdatedAt = 0;
 
       const ghConfig = {
-        enabled: false,
-        includeHtml: false,
+        enabled: true,
+        includeHtml: true,
         owner: 'josegoncalo220768-prog',
         repo: 'finflow',
         branch: 'main',
         dataPath: 'dados.json',
         token: ''
       };
-
-      const safeStorage = {
-        getItem: function (key) {
-          try {
-            return window.localStorage.getItem(key);
-          } catch (e) {
-            usingMemoryFallback = true;
-            return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
-          }
-        },
-        setItem: function (key, value) {
-          try {
-            window.localStorage.setItem(key, value);
-          } catch (e) {
-            usingMemoryFallback = true;
-            memoryStorage[key] = String(value);
-          }
-        },
-        removeItem: function (key) {
-          try {
-            window.localStorage.removeItem(key);
-          } catch (e) {
-            usingMemoryFallback = true;
-            delete memoryStorage[key];
-          }
-        }
-      };
-
-      // 1B. MANIFEST PWA DINÂMICO VIA BLOB (PERMITINDO INSTALAÇÃO NO CELULAR / RENDER SEM ARQUIVO EXTRA)
-      function setupDynamicManifest() {
-        try {
-          const svgIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#2563eb"/><path fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" d="M44 64h96a12 12 0 0112 12v16M44 64a12 12 0 010-24h88v24M44 64v84a12 12 0 0012 12h96v-24m-24-28a12 12 0 000 24h28v-24h-28z"/></svg>';
-          const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-          const manifestObj = {
-            name: 'FinFlow — Gestão Financeira Pessoal',
-            short_name: 'FinFlow',
-            description: 'Controle financeiro pessoal sincronizado entre aparelhos.',
-            start_url: './',
-            scope: './',
-            display: 'standalone',
-            background_color: '#f8fafc',
-            theme_color: '#2563eb',
-            icons: [
-              { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' }
-            ]
-          };
-          const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-          const manifestHref = URL.createObjectURL(blob);
-          const linkEl = document.createElement('link');
-          linkEl.rel = 'manifest';
-          linkEl.href = manifestHref;
-          document.head.appendChild(linkEl);
-        } catch (e) {
-          // Ignora caso o ambiente restrinja blob manifest
-        }
-      }
-
-      // 2. CATEGORIAS E METADADOS
-      const DEFAULT_CATEGORIES = {
-        expense: [
-          { id: 'moradia', label: 'Moradia & Contas', color: '#2563eb', defaultBucket: 'essential', custom: false },
-          { id: 'alimentacao', label: 'Alimentação & Mercado', color: '#0d9488', defaultBucket: 'essential', custom: false },
-          { id: 'transporte', label: 'Transporte & Combustível', color: '#4f46e5', defaultBucket: 'essential', custom: false },
-          { id: 'saude', label: 'Saúde & Farmácia', color: '#e11d48', defaultBucket: 'essential', custom: false },
-          { id: 'educacao', label: 'Educação & Cursos', color: '#7c3aed', defaultBucket: 'essential', custom: false },
-          { id: 'lazer', label: 'Lazer & Restaurantes', color: '#f59e0b', defaultBucket: 'lifestyle', custom: false },
-          { id: 'compras', label: 'Compras & Assinaturas', color: '#ec4899', defaultBucket: 'lifestyle', custom: false },
-          { id: 'investimentos', label: 'Aporte em Investimentos', color: '#10b981', defaultBucket: 'savings', custom: false },
-          { id: 'outros', label: 'Outras Despesas', color: '#64748b', defaultBucket: 'lifestyle', custom: false }
-        ],
-        income: [
-          { id: 'salario', label: 'Salário / Pró-labore', color: '#10b981', custom: false },
-          { id: 'freelance', label: 'Renda Extra / Freelance', color: '#059669', custom: false },
-          { id: 'rendimentos', label: 'Dividendos & Rendimentos', color: '#0284c7', custom: false },
-          { id: 'outras_receitas', label: 'Outras Receitas', color: '#6366f1', custom: false }
-        ]
-      };
-
-      const CATEGORIES = {
-        expense: DEFAULT_CATEGORIES.expense.slice(),
-        income: DEFAULT_CATEGORIES.income.slice()
-      };
-
-      const BUCKET_LABELS = {
-        essential: { label: 'Essencial (50%)', badge: 'bg-blue-50 text-blue-700' },
-        lifestyle: { label: 'Estilo de Vida (30%)', badge: 'bg-amber-50 text-amber-700' },
-        savings: { label: 'Poupança (20%)', badge: 'bg-emerald-50 text-emerald-700' }
-      };
-
-      function getCustomCategoriesPayload() {
-        return {
-          expense: CATEGORIES.expense.filter(function (c) { return c.custom; }),
-          income: CATEGORIES.income.filter(function (c) { return c.custom; })
-        };
-      }
-
-      function applyCustomCategories(customData) {
-        CATEGORIES.expense = DEFAULT_CATEGORIES.expense.slice();
-        CATEGORIES.income = DEFAULT_CATEGORIES.income.slice();
-        if (!customData || typeof customData !== 'object') return;
-        ['expense', 'income'].forEach(function (type) {
-          const list = Array.isArray(customData[type]) ? customData[type] : [];
-          list.forEach(function (item) {
-            if (!item || !item.id || !item.label) return;
-            if (!CATEGORIES[type].some(function (existing) { return existing.id === item.id; })) {
-              CATEGORIES[type].push({
-                id: String(item.id),
-                label: String(item.label),
-                color: item.color || '#0ea5e9',
-                defaultBucket: type === 'expense' ? (item.defaultBucket || 'essential') : undefined,
-                custom: true
-              });
-            }
-          });
-        });
-      }
-
-      // 3. ESTADO GLOBAL (INICIA LIMPO COM 0 LANÇAMENTOS E 0 METAS)
-      const now = new Date();
-      const state = {
-        currentYear: now.getFullYear(),
-        currentMonth: now.getMonth(),
-        transactions: [],
-        goals: [],
-        emergencyReserve: {
-          monthlyCost: 0,
-          months: 6,
-          currentSaved: 0
-        },
-        syncCode: '',
-        lastSyncedAt: '',
-        userSession: null
-      };
-
-      // 4. UTILITÁRIOS DE PARSE E FORMATAÇÃO
-      function escapeHTML(str) {
-        return String(str == null ? '' : str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      function formatBRL(value) {
-        const num = Number(value);
-        const safeNum = isNaN(num) ? 0 : num;
-        return safeNum.toLocaleString('pt-BR', {
-          style: 'currency',
-          currency: 'BRL'
-        });
-      }
-
-      function parseMonetaryInput(rawValue) {
-        if (typeof rawValue === 'number') return isNaN(rawValue) ? NaN : rawValue;
-        const cleaned = String(rawValue || '')
-          .trim()
-          .replace(/R\$/gi, '')
-          .replace(/\s+/g, '');
-        if (!cleaned) return NaN;
-
-        let normalized = cleaned;
-        if (cleaned.includes(',') && cleaned.includes('.')) {
-          normalized = cleaned.replace(/\./g, '').replace(',', '.');
-        } else if (cleaned.includes(',')) {
-          normalized = cleaned.replace(',', '.');
-        }
-
-        const parsed = Number(normalized);
-        return isNaN(parsed) ? NaN : parsed;
-      }
-
-      function formatDateBR(isoDate) {
-        if (!isoDate || typeof isoDate !== 'string') return '--/--/----';
-        const parts = isoDate.split('-');
-        if (parts.length !== 3) return isoDate;
-        return parts[2] + '/' + parts[1] + '/' + parts[0];
-      }
-
-      function getTodayISO() {
-        const d = new Date();
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        return y + '-' + m + '-' + day;
-      }
-
-      function getCategoryInfo(type, categoryId) {
-        const list = CATEGORIES[type] || [];
-        const found = list.find(function (c) { return c.id === categoryId; });
-        if (found) return found;
-        const fallbackList = [].concat(CATEGORIES.expense, CATEGORIES.income);
-        const anyFound = fallbackList.find(function (c) { return c.id === categoryId; });
-        if (anyFound) return anyFound;
-        return {
-          id: categoryId || 'outros',
-          label: 'Geral',
-          color: '#64748b'
-        };
-      }
-
-      function showToast(message, isError) {
-        const container = document.getElementById('toast-container');
-        if (!container) return;
-        const toast = document.createElement('div');
-        toast.className =
-          'px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold text-white transition-opacity duration-300 pointer-events-auto ' +
-          (isError ? 'bg-rose-600' : 'bg-slate-900');
-        toast.textContent = String(message || '');
-        container.appendChild(toast);
-
-        setTimeout(function () {
-          toast.style.opacity = '0';
-          setTimeout(function () {
-            toast.remove();
-          }, 300);
-        }, 2800);
-      }
-
-      function getPeriodTransactions(year, month) {
-        const y = typeof year === 'number' ? year : state.currentYear;
-        const m = typeof month === 'number' ? month : state.currentMonth;
-        const prefix = y + '-' + String(m + 1).padStart(2, '0') + '-';
-        return state.transactions.filter(function (tx) {
-          return typeof tx.date === 'string' && tx.date.indexOf(prefix) === 0;
-        });
-      }
-
-      // 5. PERSISTÊNCIA LOCAL + SINCRONIZAÇÃO EM NUVEM ENTRE APARELHOS
-      function sanitizeSyncCode(raw) {
-        return String(raw || '')
-          .trim()
-          .toLowerCase()
-          .replace(/[^a-z0-9_-]/g, '-')
-          .replace(/-+/g, '-')
-          .replace(/^-|-$/g, '')
-          .slice(0, 48);
-      }
-
-      function buildSerializablePayload() {
-        return {
-          transactions: state.transactions,
-          goals: state.goals,
-          customCategories: getCustomCategoriesPayload(),
-          emergencyReserve: state.emergencyReserve,
-          updatedAt: Date.now()
-        };
-      }
-
-      function applyPayloadToState(parsed) {
-        if (!parsed || typeof parsed !== 'object') return;
-        state.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
-        state.goals = Array.isArray(parsed.goals) ? parsed.goals : [];
-        applyCustomCategories(parsed.customCategories);
-        if (parsed.emergencyReserve) {
-          state.emergencyReserve = {
-            monthlyCost: Number(parsed.emergencyReserve.monthlyCost) || 0,
-            months: Number(parsed.emergencyReserve.months) || 6,
-            currentSaved: Number(parsed.emergencyReserve.currentSaved) || 0
-          };
-        }
-      }
-
-      function updateSyncStatusUI(mode, detailText) {
-        const dot = document.getElementById('sync-status-dot');
-        const headerLabel = document.getElementById('sync-header-label');
-        const badge = document.getElementById('sync-badge-state');
-        const lastUpdateEl = document.getElementById('sync-last-update-label');
-        const storageInd = document.getElementById('storage-mode-indicator');
-        const accountLabel = document.getElementById('account-header-label');
-        const logoutBtn = document.getElementById('logout-session-btn');
-
-        if (accountLabel) {
-          accountLabel.textContent = state.userSession && state.userSession.email
-            ? state.userSession.email
-            : 'Entrar';
-        }
-        if (logoutBtn) {
-          if (state.userSession && state.userSession.email) {
-            logoutBtn.classList.remove('hidden');
-          } else {
-            logoutBtn.classList.add('hidden');
-          }
-        }
-
-        if (mode === 'connected') {
-          if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
-          if (headerLabel) headerLabel.textContent = 'Dados Atualizados';
-          if (badge) {
-            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-            badge.textContent = 'Fonte Ativa';
-          }
-          if (lastUpdateEl) lastUpdateEl.textContent = detailText || ('Fonte: ' + remoteFeedUrl);
-          if (storageInd) storageInd.textContent = 'Dados sincronizados automaticamente via ' + remoteFeedUrl;
-        } else if (mode === 'syncing') {
-          if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0';
-          if (headerLabel) headerLabel.textContent = 'Atualizando...';
-          if (badge) {
-            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
-            badge.textContent = 'Buscando';
-          }
-          if (lastUpdateEl && detailText) lastUpdateEl.textContent = detailText;
-        } else {
-          if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
-          if (headerLabel) headerLabel.textContent = 'Dados & Nuvem';
-          if (badge) {
-            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
-            badge.textContent = 'Acesso Direto';
-          }
-          if (lastUpdateEl) lastUpdateEl.textContent = detailText || 'Acesso direto sem código obrigatório';
-          if (storageInd) {
-            storageInd.textContent = usingMemoryFallback
-              ? 'Sessão ativa (modo memória protegido)'
-              : 'Pronto para acesso em qualquer aparelho com dados atualizados';
-          }
-        }
-      }
-
-      async function fetchRemoteFeed(customUrl, showFeedback) {
-        const targetUrl = String(customUrl || remoteFeedUrl || '').trim();
-        const feedbackEl = document.getElementById('sync-form-feedback');
-        if (!targetUrl) return false;
-
-        updateSyncStatusUI('syncing', 'Buscando dados atualizados em ' + targetUrl + '...');
-        try {
-          const separator = targetUrl.includes('?') ? '&' : '?';
-          const cacheBustedUrl = targetUrl + separator + '_t=' + Date.now();
-          const resp = await fetch(cacheBustedUrl, { cache: 'no-store' });
-          if (!resp.ok) {
-            throw new Error('HTTP ' + resp.status);
-          }
-          const parsed = await resp.json();
-          const dataObj = parsed && parsed.payload ? parsed.payload : parsed;
-          if (!dataObj || (!Array.isArray(dataObj.transactions) && !Array.isArray(dataObj.goals))) {
-            throw new Error('JSON sem estrutura de dados');
-          }
-
-          isApplyingRemoteSnapshot = true;
-          applyPayloadToState(dataObj);
-          safeStorage.setItem(STORAGE_KEY, JSON.stringify(buildSerializablePayload()));
-          isApplyingRemoteSnapshot = false;
-          renderAll();
-
-          const timeNow = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-          updateSyncStatusUI('connected', 'Dados atualizados de ' + targetUrl + ' às ' + timeNow);
-
-          if (feedbackEl && showFeedback) {
-            feedbackEl.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold';
-            feedbackEl.textContent = 'Dados atualizados carregados automaticamente de "' + targetUrl + '"!';
-            feedbackEl.classList.remove('hidden');
-          }
-          return true;
-        } catch (err) {
-          updateSyncStatusUI('local', 'Usando dados salvos neste aparelho (URL remota não encontrada no momento).');
-          if (feedbackEl && showFeedback) {
-            feedbackEl.className = 'p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold';
-            feedbackEl.textContent = 'Não foi possível ler "' + targetUrl + '" agora. O app continua funcionando normalmente com os dados salvos neste aparelho.';
-            feedbackEl.classList.remove('hidden');
-          }
-          return false;
-        }
-      }
-
-      async function ensureFirebaseReady() {
-        if (firestoreDb && currentUser) return true;
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) return false;
-        try {
-          const firebaseConfig = JSON.parse(__firebase_config);
-          const app = initializeApp(firebaseConfig);
-          firestoreAuth = getAuth(app);
-          firestoreDb = getFirestore(app);
-
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            const cred = await signInWithCustomToken(firestoreAuth, __initial_auth_token);
-            currentUser = cred.user;
-          } else {
-            const cred = await signInAnonymously(firestoreAuth);
-            currentUser = cred.user;
-          }
-          return Boolean(currentUser);
-        } catch (err) {
-          return false;
-        }
-      }
-
-      async function pushStateToRemote() {
-        if (!state.syncCode || isApplyingRemoteSnapshot) return;
-        const ready = await ensureFirebaseReady();
-        if (!ready || !firestoreDb || !currentUser) return;
-
-        try {
-          const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-          const docRef = doc(firestoreDb, 'artifacts', appId, 'public', 'data', 'finflow_spaces', state.syncCode);
-          const payload = buildSerializablePayload();
-          await setDoc(docRef, {
-            code: state.syncCode,
-            payloadJson: JSON.stringify(payload),
-            updatedAt: payload.updatedAt,
-            updatedBy: currentUser.uid
-          });
-          state.lastSyncedAt = formatDateTimeNowBR();
-          updateSyncStatusUI('connected', 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }));
-        } catch (err) {
-          // Mantém o estado local intacto caso haja falha temporária de rede
-        }
-      }
-
-      async function connectSyncSpace(rawCode, showFeedback) {
-        const cleanCode = sanitizeSyncCode(rawCode);
-        const feedbackEl = document.getElementById('sync-form-feedback');
-
-        if (!cleanCode || cleanCode.length < 3) {
-          return;
-        }
-
-        if (unsubscribeRemote) {
-          unsubscribeRemote();
-          unsubscribeRemote = null;
-        }
-
-        state.syncCode = cleanCode;
-        safeStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify({ syncCode: cleanCode, remoteFeedUrl: remoteFeedUrl }));
-        updateSyncStatusUI('syncing', 'Conectando ao espaço "' + cleanCode + '"...');
-
-        const ready = await ensureFirebaseReady();
-        if (!ready || !firestoreDb || !currentUser) {
-          updateSyncStatusUI('local');
-          return;
-        }
-
-        try {
-          const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-          const docRef = doc(firestoreDb, 'artifacts', appId, 'public', 'data', 'finflow_spaces', cleanCode);
-          const snap = await getDoc(docRef);
-
-          if (snap.exists() && snap.data() && snap.data().payloadJson) {
-            const remoteData = JSON.parse(snap.data().payloadJson);
-            isApplyingRemoteSnapshot = true;
-            applyPayloadToState(remoteData);
-            safeStorage.setItem(STORAGE_KEY, JSON.stringify(buildSerializablePayload()));
-            isApplyingRemoteSnapshot = false;
-            renderAll();
-          } else {
-            await pushStateToRemote();
-          }
-
-          unsubscribeRemote = onSnapshot(
-            docRef,
-            function (docSnap) {
-              if (!docSnap.exists() || !docSnap.data() || !docSnap.data().payloadJson) return;
-              const data = docSnap.data();
-              if (data.updatedBy === currentUser.uid) return;
-              try {
-                const remoteObj = JSON.parse(data.payloadJson);
-                isApplyingRemoteSnapshot = true;
-                applyPayloadToState(remoteObj);
-                safeStorage.setItem(STORAGE_KEY, JSON.stringify(buildSerializablePayload()));
-                renderAll();
-                isApplyingRemoteSnapshot = false;
-                updateSyncStatusUI('connected', 'Recebido do outro aparelho às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }));
-                showToast('Dados atualizados de outro aparelho!');
-              } catch (e) {
-                isApplyingRemoteSnapshot = false;
-              }
-            },
-            function () {
-              // Callback de erro exigido para onSnapshot
-            }
-          );
-
-          updateSyncStatusUI('connected', 'Conectado ao código "' + cleanCode + '"');
-          if (feedbackEl && showFeedback) {
-            feedbackEl.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold';
-            feedbackEl.textContent = 'Sincronização ativada com o código "' + cleanCode + '".';
-            feedbackEl.classList.remove('hidden');
-          }
-        } catch (err) {
-          updateSyncStatusUI('local');
-        }
-      }
-
-      function encodeUtf8ToBase64(str) {
-        const bytes = new TextEncoder().encode(String(str || ''));
-        let binary = '';
-        for (let i = 0; i < bytes.length; i++) {
-          binary += String.fromCharCode(bytes[i]);
-        }
-        return btoa(binary);
-      }
-
-      function updateGitHubUI(statusText, badgeType) {
-        const badge = document.getElementById('github-auto-badge');
-        const statusEl = document.getElementById('gh-push-status-text');
-        if (badge) {
-          if (badgeType === 'syncing') {
-            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
-            badge.textContent = 'Enviando...';
-          } else if (badgeType === 'ok') {
-            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-            badge.textContent = 'Ativo';
-          } else if (badgeType === 'error') {
-            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800';
-            badge.textContent = 'Erro';
-          } else if (ghConfig.enabled) {
-            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800';
-            badge.textContent = 'Auto Ativo';
-          } else {
-            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
-            badge.textContent = 'Desativado';
-          }
-        }
-        if (statusEl && statusText) {
-          statusEl.textContent = statusText;
-        }
-      }
-
-      function readGitHubFormIntoConfig() {
-        const ownerEl = document.getElementById('gh-owner');
-        const repoEl = document.getElementById('gh-repo');
-        const branchEl = document.getElementById('gh-branch');
-        const pathEl = document.getElementById('gh-data-path');
-        const tokenEl = document.getElementById('gh-token');
-        const enabledEl = document.getElementById('gh-auto-push-enabled');
-        const includeHtmlEl = document.getElementById('gh-include-html');
-
-        if (ownerEl) ghConfig.owner = ownerEl.value.trim();
-        if (repoEl) ghConfig.repo = repoEl.value.trim();
-        if (branchEl) ghConfig.branch = branchEl.value.trim() || 'main';
-        if (pathEl) ghConfig.dataPath = pathEl.value.trim().replace(/^\/+/, '') || 'dados.json';
-        if (tokenEl) ghConfig.token = tokenEl.value.trim();
-        if (enabledEl) ghConfig.enabled = Boolean(enabledEl.checked);
-        if (includeHtmlEl) ghConfig.includeHtml = Boolean(includeHtmlEl.checked);
-      }
-
-      function populateGitHubFormFromConfig() {
-        const ownerEl = document.getElementById('gh-owner');
-        const repoEl = document.getElementById('gh-repo');
-        const branchEl = document.getElementById('gh-branch');
-        const pathEl = document.getElementById('gh-data-path');
-        const tokenEl = document.getElementById('gh-token');
-        const enabledEl = document.getElementById('gh-auto-push-enabled');
-        const includeHtmlEl = document.getElementById('gh-include-html');
-
-        if (ownerEl) ownerEl.value = ghConfig.owner || '';
-        if (repoEl) repoEl.value = ghConfig.repo || '';
-        if (branchEl) branchEl.value = ghConfig.branch || 'main';
-        if (pathEl) pathEl.value = ghConfig.dataPath || 'dados.json';
-        if (tokenEl) tokenEl.value = ghConfig.token || '';
-        if (enabledEl) enabledEl.checked = Boolean(ghConfig.enabled);
-        if (includeHtmlEl) includeHtmlEl.checked = Boolean(ghConfig.includeHtml);
-      }
-
-      function saveGitHubConfigToStorage() {
-        safeStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig));
-      }
-
-      async function upsertFileOnGitHub(filePath, contentString, commitMessage) {
-        const cleanPath = String(filePath || '').replace(/^\/+/, '');
-        const baseApiUrl =
-          'https://api.github.com/repos/' +
-          encodeURIComponent(ghConfig.owner) +
-          '/' +
-          encodeURIComponent(ghConfig.repo) +
-          '/contents/' +
-          cleanPath.split('/').map(encodeURIComponent).join('/');
-
-        const headers = {
-          'Authorization': 'Bearer ' + ghConfig.token,
-          'Accept': 'application/vnd.github+json',
-          'Content-Type': 'application/json'
-        };
-
-        let existingSha = null;
-        const getUrl = baseApiUrl + '?ref=' + encodeURIComponent(ghConfig.branch || 'main');
-        const getResp = await fetch(getUrl, { method: 'GET', headers: headers, cache: 'no-store' });
-        if (getResp.ok) {
-          const fileMeta = await getResp.json();
-          if (fileMeta && fileMeta.sha) {
-            existingSha = fileMeta.sha;
-          }
-        } else if (getResp.status !== 404) {
-          const errText = await getResp.text();
-          throw new Error('Falha ao consultar arquivo no GitHub (' + getResp.status + '): ' + errText);
-        }
-
-        const bodyObj = {
-          message: commitMessage,
-          content: encodeUtf8ToBase64(contentString),
-          branch: ghConfig.branch || 'main'
-        };
-        if (existingSha) {
-          bodyObj.sha = existingSha;
-        }
-
-        const putResp = await fetch(baseApiUrl, {
-          method: 'PUT',
-          headers: headers,
-          body: JSON.stringify(bodyObj)
-        });
-
-        if (!putResp.ok) {
-          const putErr = await putResp.text();
-          throw new Error('Falha ao enviar "' + cleanPath + '" (' + putResp.status + '): ' + putErr);
-        }
-      }
-
-      async function pushUpdatedFilesToGitHub(isManual) {
-        if (isPushingToGitHub || isApplyingRemoteSnapshot) return false;
-        if (!ghConfig.owner || !ghConfig.repo || !ghConfig.token) {
-          if (isManual) {
-            updateGitHubUI('Preencha Usuário, Repositório e Token do GitHub.', 'error');
-            showToast('Preencha Usuário, Repositório e Token do GitHub.', true);
-          }
-          return false;
-        }
-
-        isPushingToGitHub = true;
-        updateGitHubUI('Enviando arquivos atualizados ao GitHub...', 'syncing');
-
-        try {
-          const stamp = new Date().toISOString();
-          const dataPayload = Object.assign({}, buildSerializablePayload(), {
-            app: 'FinFlow',
-            updatedAt: stamp
-          });
-          const jsonText = JSON.stringify(dataPayload, null, 2);
-          const dataTargetPath = ghConfig.dataPath || 'dados.json';
-
-          await upsertFileOnGitHub(
-            dataTargetPath,
-            jsonText,
-            'chore(finflow): atualizar ' + dataTargetPath + ' em ' + stamp
-          );
-
-          if (ghConfig.includeHtml) {
-            const htmlSnapshot = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-            await upsertFileOnGitHub(
-              'index.html',
-              htmlSnapshot,
-              'chore(finflow): atualizar index.html em ' + stamp
-            );
-          }
-
-          const nowTime = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-          updateGitHubUI('Enviado para ' + ghConfig.owner + '/' + ghConfig.repo + ' às ' + nowTime + ' (Render em atualização)', 'ok');
-          if (isManual) {
-            showToast('Arquivos enviados para o GitHub! O Render atualizará em instantes.');
-          }
-          return true;
-        } catch (err) {
-          updateGitHubUI(err && err.message ? err.message : 'Erro ao enviar para o GitHub.', 'error');
-          if (isManual) {
-            showToast('Erro ao enviar para o GitHub. Verifique o Token e o repositório.', true);
-          }
-          return false;
-        } finally {
-          isPushingToGitHub = false;
-        }
-      }
-
-      function scheduleGitHubAutoPush() {
-        if (!ghConfig.enabled || isApplyingRemoteSnapshot) return;
-        if (autoPushTimer) {
-          clearTimeout(autoPushTimer);
-        }
-        updateGitHubUI('Alteração detectada — envio automático agendado...', 'syncing');
-        autoPushTimer = setTimeout(function () {
-          pushUpdatedFilesToGitHub(false);
-        }, 1800);
-      }
-
-      function loadState() {
-        const raw = safeStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          try {
-            const parsed = JSON.parse(raw);
-            applyPayloadToState(parsed);
-          } catch (e) {
-            state.transactions = [];
-            state.goals = [];
-            applyCustomCategories(null);
-          }
-        } else {
-          applyCustomCategories(null);
-        }
-
-        const rawSync = safeStorage.getItem(SYNC_CONFIG_KEY);
-        if (rawSync) {
-          try {
-            const syncCfg = JSON.parse(rawSync);
-            if (syncCfg && syncCfg.syncCode) {
-              state.syncCode = sanitizeSyncCode(syncCfg.syncCode);
-            }
-            if (syncCfg && typeof syncCfg.remoteFeedUrl === 'string') {
-              remoteFeedUrl = syncCfg.remoteFeedUrl;
-            }
-          } catch (e) {
-            state.syncCode = '';
-          }
-        }
-
-        try {
-          const urlParams = new URLSearchParams(window.location.search || '');
-          const queryFeed = urlParams.get('dados') || urlParams.get('feed');
-          if (queryFeed) {
-            remoteFeedUrl = queryFeed.trim();
-          }
-        } catch (e) {
-          // Ignora erro de URLSearchParams
-        }
-
-        const rawSession = safeStorage.getItem(AUTH_SESSION_KEY);
-        if (rawSession) {
-          try {
-            const sess = JSON.parse(rawSession);
-            if (sess && sess.email) {
-              state.userSession = { email: String(sess.email), loggedAt: sess.loggedAt || '' };
-            }
-          } catch (e) {
-            state.userSession = null;
-          }
-        }
-
+// ... existing code ... -->
         const rawGh = safeStorage.getItem(GH_CONFIG_KEY);
         if (rawGh) {
           try {
             const parsedGh = JSON.parse(rawGh);
             if (parsedGh && typeof parsedGh === 'object') {
-              ghConfig.enabled = Boolean(parsedGh.enabled);
-              ghConfig.includeHtml = Boolean(parsedGh.includeHtml);
+              if (typeof parsedGh.enabled === 'boolean') ghConfig.enabled = parsedGh.enabled;
+              if (typeof parsedGh.includeHtml === 'boolean') ghConfig.includeHtml = parsedGh.includeHtml;
               if (parsedGh.owner) ghConfig.owner = String(parsedGh.owner);
               if (parsedGh.repo) ghConfig.repo = String(parsedGh.repo);
               if (parsedGh.branch) ghConfig.branch = String(parsedGh.branch);
@@ -1835,10 +1051,10 @@
 
         updateSyncStatusUI('local');
         updateGitHubUI(
-          ghConfig.enabled
+          ghConfig.enabled && ghConfig.token
             ? 'Envio automático ativo para ' + ghConfig.owner + '/' + ghConfig.repo + ' (' + ghConfig.dataPath + ')'
-            : 'Aguardando configuração do GitHub',
-          ghConfig.enabled ? 'ok' : 'idle'
+            : 'Envio automático ativado (adicione o Token se ainda não salvou neste aparelho)',
+          ghConfig.enabled && ghConfig.token ? 'ok' : 'idle'
         );
       }
 
@@ -1849,962 +1065,38 @@
         }
         scheduleGitHubAutoPush();
       }
-
-      // 6. PERÍODO E NAVEGAÇÃO
-      function updatePeriodLabel() {
-        const d = new Date(state.currentYear, state.currentMonth, 1);
-        const label = d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-        document.getElementById('current-period-label').textContent = label;
-      }
-
-      function switchTab(tabName) {
-        document.querySelectorAll('.tab-panel').forEach(function (panel) {
-          panel.classList.remove('is-active');
-        });
-        const targetPanel = document.getElementById('tab-' + tabName);
-        if (targetPanel) targetPanel.classList.add('is-active');
-
-        document.querySelectorAll('.tab-btn').forEach(function (btn) {
-          const isCurrent = btn.getAttribute('data-tab') === tabName;
-          btn.className = isCurrent
-            ? 'tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-blue-600 text-blue-600 whitespace-nowrap transition cursor-pointer'
-            : 'tab-btn flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition cursor-pointer';
-        });
-
-        renderAll();
-      }
-
-      // 7. GRÁFICOS NATIVOS EM SVG (ZERO DEPENDÊNCIA DE CDN)
-      function renderDonutSVG(expenses) {
-        const wrapper = document.getElementById('dashboard-donut-wrapper');
-        if (!wrapper) return;
-
-        const grouped = {};
-        expenses.forEach(function (tx) {
-          grouped[tx.category] = (grouped[tx.category] || 0) + Number(tx.amount);
-        });
-
-        const keys = Object.keys(grouped);
-        if (keys.length === 0) {
-          wrapper.innerHTML = '<div class="text-center py-8"><p class="text-xs text-slate-400">Nenhuma despesa registrada neste mês.</p></div>';
-          return;
-        }
-
-        const total = keys.reduce(function (s, k) { return s + grouped[k]; }, 0);
-        const radius = 58;
-        const circumference = 2 * Math.PI * radius;
-        let offset = 0;
-
-        const segments = keys.map(function (k) {
-          const val = grouped[k];
-          const pct = total > 0 ? (val / total) : 0;
-          const dash = pct * circumference;
-          const info = getCategoryInfo('expense', k);
-          const seg = '<circle cx="80" cy="80" r="' + radius + '" fill="transparent" stroke="' + info.color + '" stroke-width="22" stroke-dasharray="' + dash.toFixed(2) + ' ' + circumference.toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) + '" transform="rotate(-90 80 80)"></circle>';
-          offset += dash;
-          return seg;
-        }).join('');
-
-        const legend = keys.map(function (k) {
-          const info = getCategoryInfo('expense', k);
-          const pct = total > 0 ? ((grouped[k] / total) * 100).toFixed(0) : 0;
-          return '<div class="flex items-center justify-between text-xs gap-2">' +
-            '<span class="flex items-center gap-1.5 text-slate-600 truncate"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:' + info.color + '"></span>' + escapeHTML(info.label) + '</span>' +
-            '<span class="font-semibold text-slate-800 shrink-0">' + pct + '%</span>' +
-            '</div>';
-        }).join('');
-
-        wrapper.innerHTML =
-          '<div class="flex flex-col sm:flex-row items-center gap-5 w-full justify-center">' +
-            '<div class="relative w-40 h-40 shrink-0">' +
-              '<svg viewBox="0 0 160 160" class="w-full h-full">' +
-                '<circle cx="80" cy="80" r="' + radius + '" fill="transparent" stroke="#f1f5f9" stroke-width="22"></circle>' +
-                segments +
-              '</svg>' +
-              '<div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">' +
-                '<span class="text-[10px] uppercase font-semibold text-slate-400">Total</span>' +
-                '<span class="text-xs font-extrabold text-slate-800">' + formatBRL(total) + '</span>' +
-              '</div>' +
-            '</div>' +
-            '<div class="flex-1 w-full space-y-2 max-w-[220px]">' + legend + '</div>' +
-          '</div>';
-      }
-
-      function renderMonthlyBarChart() {
-        const container = document.getElementById('reports-bar-chart');
-        if (!container) return;
-
-        const months = [];
-        let maxVal = 0;
-        for (let i = 5; i >= 0; i--) {
-          const d = new Date(state.currentYear, state.currentMonth - i, 1);
-          const txs = getPeriodTransactions(d.getFullYear(), d.getMonth());
-          const inc = txs.filter(function (t) { return t.type === 'income'; }).reduce(function (s, t) { return s + Number(t.amount); }, 0);
-          const exp = txs.filter(function (t) { return t.type === 'expense' && t.bucket !== 'savings'; }).reduce(function (s, t) { return s + Number(t.amount); }, 0);
-          if (inc > maxVal) maxVal = inc;
-          if (exp > maxVal) maxVal = exp;
-          months.push({
-            label: d.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }),
-            income: inc,
-            expense: exp
-          });
-        }
-
-        if (maxVal === 0) {
-          container.innerHTML = '<div class="py-12 text-center text-xs text-slate-400">Adicione receitas ou despesas para visualizar o gráfico comparativo dos últimos 6 meses.</div>';
-          return;
-        }
-
-        const chartHeight = 180;
-        const barsHTML = months.map(function (m) {
-          const incH = Math.round((m.income / maxVal) * chartHeight);
-          const expH = Math.round((m.expense / maxVal) * chartHeight);
-          return '<div class="flex-1 min-w-[72px] flex flex-col items-center">' +
-            '<div class="w-full h-[190px] flex items-end justify-center gap-1.5 border-b border-slate-200 pb-1 px-2">' +
-              '<div title="Receitas: ' + formatBRL(m.income) + '" class="w-5 sm:w-6 bg-emerald-500 rounded-t-md transition-all duration-300" style="height:' + Math.max(incH, m.income > 0 ? 4 : 0) + 'px"></div>' +
-              '<div title="Despesas: ' + formatBRL(m.expense) + '" class="w-5 sm:w-6 bg-rose-500 rounded-t-md transition-all duration-300" style="height:' + Math.max(expH, m.expense > 0 ? 4 : 0) + 'px"></div>' +
-            '</div>' +
-            '<span class="text-[11px] font-semibold text-slate-600 mt-2 capitalize">' + escapeHTML(m.label) + '</span>' +
-          '</div>';
-        }).join('');
-
-        container.innerHTML = '<div class="flex items-end justify-between gap-2 pt-4 min-w-[460px]">' + barsHTML + '</div>';
-      }
-
-      // 8. RENDERIZAÇÃO DO PAINEL GERAL
-      function renderDashboard() {
-        const periodTxs = getPeriodTransactions();
-        document.getElementById('nav-tx-badge').textContent = String(periodTxs.length);
-
-        const incomes = periodTxs.filter(function (t) { return t.type === 'income'; });
-        const expenses = periodTxs.filter(function (t) { return t.type === 'expense'; });
-
-        const totalIncome = incomes.reduce(function (s, t) { return s + Number(t.amount); }, 0);
-        const investmentOutflows = expenses.filter(function (t) { return t.bucket === 'savings'; }).reduce(function (s, t) { return s + Number(t.amount); }, 0);
-        const consumptionExpenses = expenses.filter(function (t) { return t.bucket !== 'savings'; }).reduce(function (s, t) { return s + Number(t.amount); }, 0);
-        const freeBalance = totalIncome - (consumptionExpenses + investmentOutflows);
-
-        const totalSaved = Math.max(0, investmentOutflows + Math.max(0, freeBalance));
-        const savingsRate = totalIncome > 0 ? (totalSaved / totalIncome) * 100 : 0;
-
-        document.getElementById('kpi-income').textContent = formatBRL(totalIncome);
-        document.getElementById('kpi-income-count').textContent = incomes.length + (incomes.length === 1 ? ' entrada registrada' : ' entradas registradas');
-
-        document.getElementById('kpi-expense').textContent = formatBRL(consumptionExpenses + investmentOutflows);
-        document.getElementById('kpi-expense-count').textContent = expenses.length + (expenses.length === 1 ? ' saída registrada' : ' saídas registradas');
-
-        const balanceEl = document.getElementById('kpi-balance');
-        const statusEl = document.getElementById('kpi-balance-status');
-        balanceEl.textContent = formatBRL(freeBalance);
-        if (periodTxs.length === 0) {
-          balanceEl.className = 'text-2xl font-extrabold text-blue-600 tracking-tight';
-          statusEl.textContent = 'Aguardando lançamentos';
-        } else if (freeBalance >= 0) {
-          balanceEl.className = 'text-2xl font-extrabold text-emerald-600 tracking-tight';
-          statusEl.textContent = 'Superávit no período';
-        } else {
-          balanceEl.className = 'text-2xl font-extrabold text-rose-600 tracking-tight';
-          statusEl.textContent = 'Déficit no período';
-        }
-
-        const rateEl = document.getElementById('kpi-savings-rate');
-        const rateBar = document.getElementById('kpi-savings-bar');
-        const rateBadge = document.getElementById('kpi-savings-badge');
-        rateEl.textContent = savingsRate.toFixed(1).replace('.', ',') + '%';
-        const clampedRate = Math.max(0, Math.min(100, savingsRate));
-        rateBar.style.width = clampedRate + '%';
-        if (savingsRate >= 20) {
-          rateBar.className = 'bg-emerald-500 h-1.5 rounded-full transition-all duration-300';
-          rateBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700';
-          rateBadge.textContent = 'Meta atingida';
-        } else {
-          rateBar.className = 'bg-blue-600 h-1.5 rounded-full transition-all duration-300';
-          rateBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
-          rateBadge.textContent = 'Meta: 20%';
-        }
-
-        // Regra 50-30-20
-        const essentialVal = expenses.filter(function (t) { return t.bucket === 'essential'; }).reduce(function (s, t) { return s + Number(t.amount); }, 0);
-        const lifestyleVal = expenses.filter(function (t) { return t.bucket === 'lifestyle'; }).reduce(function (s, t) { return s + Number(t.amount); }, 0);
-        const savingsVal = totalSaved;
-
-        const essPct = totalIncome > 0 ? (essentialVal / totalIncome) * 100 : 0;
-        const lifePct = totalIncome > 0 ? (lifestyleVal / totalIncome) * 100 : 0;
-        const savPct = totalIncome > 0 ? (savingsVal / totalIncome) * 100 : 0;
-
-        document.getElementById('rule-essential-text').textContent = formatBRL(essentialVal) + ' (' + essPct.toFixed(0) + '%)';
-        document.getElementById('rule-essential-bar').style.width = Math.min(100, essPct) + '%';
-
-        document.getElementById('rule-lifestyle-text').textContent = formatBRL(lifestyleVal) + ' (' + lifePct.toFixed(0) + '%)';
-        document.getElementById('rule-lifestyle-bar').style.width = Math.min(100, lifePct) + '%';
-
-        document.getElementById('rule-savings-text').textContent = formatBRL(savingsVal) + ' (' + savPct.toFixed(0) + '%)';
-        document.getElementById('rule-savings-bar').style.width = Math.min(100, savPct) + '%';
-
-        const insightEl = document.getElementById('budget-insight-text');
-        if (totalIncome <= 0) {
-          insightEl.textContent = 'Clique em "+ Novo Lançamento" para registrar suas receitas e despesas e acompanhar o equilíbrio financeiro.';
-        } else if (essPct > 50) {
-          insightEl.textContent = 'Atenção: seus gastos essenciais estão em ' + essPct.toFixed(0) + '% da receita (acima do teto sugerido de 50%).';
-        } else if (lifePct > 30) {
-          insightEl.textContent = 'Atenção: estilo de vida e lazer representam ' + lifePct.toFixed(0) + '% da receita (acima do teto sugerido de 30%).';
-        } else if (savPct >= 20) {
-          insightEl.textContent = 'Excelente: sua taxa de poupança/investimento está em ' + savPct.toFixed(0) + '%, atingindo a meta de 20%.';
-        } else {
-          insightEl.textContent = 'Seu orçamento está equilibrado nos gastos fixos e variáveis; busque elevar sua poupança até 20% da receita.';
-        }
-
-        renderDonutSVG(expenses);
-
-        // Lista resumida no Painel Geral
-        const recentList = document.getElementById('recent-transactions-list');
-        if (periodTxs.length === 0) {
-          recentList.innerHTML =
-            '<div class="py-10 px-4 text-center">' +
-              '<p class="text-sm font-semibold text-slate-700">Nenhum lançamento neste mês</p>' +
-              '<p class="text-xs text-slate-400 mt-1 mb-4">Comece registrando uma entrada ou despesa.</p>' +
-              '<button type="button" id="dash-empty-new-tx-btn" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer">+ Adicionar Lançamento</button>' +
-            '</div>';
-          const btn = document.getElementById('dash-empty-new-tx-btn');
-          if (btn) btn.addEventListener('click', function () { openTransactionModal(); });
-        } else {
-          recentList.innerHTML = periodTxs.slice(0, 6).map(function (tx) {
-            const isIncome = tx.type === 'income';
-            const cat = getCategoryInfo(tx.type, tx.category);
-            return '<div class="px-5 sm:px-6 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 transition">' +
-              '<div class="min-w-0">' +
-                '<p class="text-sm font-semibold text-slate-800 truncate">' + escapeHTML(tx.description) + '</p>' +
-                '<p class="text-xs text-slate-400">' + formatDateBR(tx.date) + ' &bull; ' + escapeHTML(cat.label) + '</p>' +
-              '</div>' +
-              '<span class="text-sm font-bold shrink-0 tabular-nums ' + (isIncome ? 'text-emerald-600' : 'text-rose-600') + '">' +
-                (isIncome ? '+ ' : '- ') + formatBRL(tx.amount) +
-              '</span>' +
-            '</div>';
-          }).join('');
-        }
-      }
-
-      // 9. CATEGORIAS NOS FILTROS E TABELA DE LANÇAMENTOS
-      function populateFilterCategories() {
-        const select = document.getElementById('filter-category');
-        if (!select) return;
-        const currentVal = select.value || 'all';
-        const allCats = [].concat(CATEGORIES.expense, CATEGORIES.income);
-        select.innerHTML = '<option value="all">Todas as categorias</option>' + allCats.map(function (c) {
-          return '<option value="' + c.id + '">' + escapeHTML(c.label) + '</option>';
-        }).join('');
-        select.value = currentVal;
-      }
-
-      function renderTransactionsTable() {
-        const tbody = document.getElementById('transactions-table-body');
-        const emptyState = document.getElementById('transactions-empty-state');
-        if (!tbody || !emptyState) return;
-
-        const search = (document.getElementById('filter-search').value || '').trim().toLowerCase();
-        const typeFilter = document.getElementById('filter-type').value;
-        const catFilter = document.getElementById('filter-category').value;
-
-        const filtered = getPeriodTransactions().filter(function (tx) {
-          if (typeFilter !== 'all' && tx.type !== typeFilter) return false;
-          if (catFilter !== 'all' && tx.category !== catFilter) return false;
-          if (search) {
-            const matchDesc = tx.description.toLowerCase().includes(search);
-            const matchNote = tx.note && tx.note.toLowerCase().includes(search);
-            if (!matchDesc && !matchNote) return false;
-          }
-          return true;
-        });
-
-        if (filtered.length === 0) {
-          tbody.innerHTML = '';
-          emptyState.classList.remove('hidden');
-          return;
-        }
-
-        emptyState.classList.add('hidden');
-        tbody.innerHTML = filtered.map(function (tx) {
-          const isIncome = tx.type === 'income';
-          const cat = getCategoryInfo(tx.type, tx.category);
-          const bucketInfo = isIncome
-            ? { label: 'Receita', badge: 'bg-emerald-50 text-emerald-700' }
-            : (BUCKET_LABELS[tx.bucket] || { label: 'Essencial (50%)', badge: 'bg-blue-50 text-blue-700' });
-
-          return '<tr class="hover:bg-slate-50 transition">' +
-            '<td class="py-3.5 px-5 text-xs font-medium text-slate-600 whitespace-nowrap tabular-nums">' + formatDateBR(tx.date) + '</td>' +
-            '<td class="py-3.5 px-4">' +
-              '<p class="font-semibold text-slate-800">' + escapeHTML(tx.description) + '</p>' +
-              (tx.note ? '<p class="text-xs text-slate-400">' + escapeHTML(tx.note) + '</p>' : '') +
-            '</td>' +
-            '<td class="py-3.5 px-4 whitespace-nowrap">' +
-              '<span class="inline-block text-xs font-semibold px-2.5 py-1 rounded-lg" style="background:' + cat.color + '18; color:' + cat.color + '">' + escapeHTML(cat.label) + '</span>' +
-            '</td>' +
-            '<td class="py-3.5 px-4 whitespace-nowrap">' +
-              '<span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-md ' + bucketInfo.badge + '">' + bucketInfo.label + '</span>' +
-            '</td>' +
-            '<td class="py-3.5 px-4 text-right font-bold whitespace-nowrap tabular-nums ' + (isIncome ? 'text-emerald-600' : 'text-rose-600') + '">' +
-              (isIncome ? '+ ' : '- ') + formatBRL(tx.amount) +
-            '</td>' +
-            '<td class="py-3.5 px-5 text-center whitespace-nowrap">' +
-              '<button type="button" data-edit-tx="' + tx.id + '" class="text-xs font-semibold text-blue-600 hover:text-blue-800 px-2 py-1 rounded-lg hover:bg-blue-50 transition cursor-pointer mr-1">Editar</button>' +
-              '<button type="button" data-del-tx="' + tx.id + '" class="text-xs font-semibold text-rose-600 hover:text-rose-800 px-2 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer">Excluir</button>' +
-            '</td>' +
-          '</tr>';
-        }).join('');
-      }
-
-      // 10. RESERVA DE EMERGÊNCIA E METAS
-      function renderEmergencyReserve() {
-        const er = state.emergencyReserve;
-        const costInput = document.getElementById('er-monthly-cost');
-        const monthsSelect = document.getElementById('er-months');
-        const savedInput = document.getElementById('er-current-saved');
-
-        if (document.activeElement !== costInput) {
-          costInput.value = er.monthlyCost > 0 ? String(er.monthlyCost).replace('.', ',') : '';
-        }
-        monthsSelect.value = String(er.months || 6);
-        if (document.activeElement !== savedInput) {
-          savedInput.value = er.currentSaved > 0 ? String(er.currentSaved).replace('.', ',') : '';
-        }
-
-        const target = (Number(er.monthlyCost) || 0) * (Number(er.months) || 6);
-        const current = Number(er.currentSaved) || 0;
-        const pct = target > 0 ? Math.min(100, (current / target) * 100) : 0;
-        const remaining = Math.max(0, target - current);
-
-        document.getElementById('er-target-value').textContent = formatBRL(target);
-        document.getElementById('er-progress-pct').textContent = pct.toFixed(1).replace('.', ',') + '%';
-        document.getElementById('er-progress-bar').style.width = pct + '%';
-        document.getElementById('er-remaining-value').textContent = formatBRL(remaining);
-      }
-
-      function renderGoals() {
-        renderEmergencyReserve();
-        const grid = document.getElementById('goals-grid');
-        if (!grid) return;
-
-        if (state.goals.length === 0) {
-          grid.innerHTML =
-            '<div class="md:col-span-2 lg:col-span-3 bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">' +
-              '<p class="text-sm font-bold text-slate-800">Nenhuma meta cadastrada ainda</p>' +
-              '<p class="text-xs text-slate-500 mt-1 mb-4">Crie uma meta como viagem, troca de veículo ou independência financeira.</p>' +
-              '<button type="button" id="empty-new-goal-btn" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-xl cursor-pointer">+ Nova Meta</button>' +
-            '</div>';
-          const btn = document.getElementById('empty-new-goal-btn');
-          if (btn) btn.addEventListener('click', openGoalModal);
-          return;
-        }
-
-        grid.innerHTML = state.goals.map(function (g) {
-          const pct = g.target > 0 ? Math.min(100, (Number(g.current) / Number(g.target)) * 100) : 0;
-          return '<div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between gap-4">' +
-            '<div>' +
-              '<div class="flex items-start justify-between gap-2">' +
-                '<h3 class="text-base font-bold text-slate-900">' + escapeHTML(g.title) + '</h3>' +
-                '<button type="button" data-del-goal="' + g.id + '" class="text-xs text-slate-400 hover:text-rose-600 cursor-pointer">Excluir</button>' +
-              '</div>' +
-              (g.deadline ? '<p class="text-xs text-slate-400 mt-0.5">Prazo: ' + formatDateBR(g.deadline) + '</p>' : '') +
-              '<div class="mt-4 flex justify-between text-xs font-semibold">' +
-                '<span class="text-slate-700">' + formatBRL(g.current) + '</span>' +
-                '<span class="text-slate-400">Meta: ' + formatBRL(g.target) + '</span>' +
-              '</div>' +
-              '<div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden mt-1.5">' +
-                '<div class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width:' + pct + '%"></div>' +
-              '</div>' +
-            '</div>' +
-            '<div class="flex items-center justify-between pt-3 border-t border-slate-100">' +
-              '<span class="text-xs font-bold text-blue-600">' + pct.toFixed(0) + '% concluído</span>' +
-              '<button type="button" data-deposit-goal="' + g.id + '" class="text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 px-3 py-1.5 rounded-xl transition cursor-pointer">+ Aportar</button>' +
-            '</div>' +
-          '</div>';
-        }).join('');
-      }
-
-      // 11. RENDERIZAÇÃO DE RELATÓRIOS & EXTRATO BANCÁRIO DETALHADO
-      function formatDateTimeNowBR() {
-        const d = new Date();
-        const datePart = d.toLocaleDateString('pt-BR');
-        const timePart = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-        return datePart + ' às ' + timePart;
-      }
-
-      function toISODate(d) {
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        return y + '-' + m + '-' + day;
-      }
-
-      function renderBankStatement() {
-        const periodFilterEl = document.getElementById('stmt-period-filter');
-        const typeFilterEl = document.getElementById('stmt-type-filter');
-        const searchInputEl = document.getElementById('stmt-search-input');
-        const sortOrderEl = document.getElementById('stmt-sort-order');
-        if (!periodFilterEl) return;
-
-        const periodMode = periodFilterEl.value;
-        const typeMode = typeFilterEl.value;
-        const searchQuery = (searchInputEl.value || '').trim().toLowerCase();
-        const sortOrder = sortOrderEl.value;
-
-        document.getElementById('statement-issued-at').textContent = formatDateTimeNowBR();
-
-        const allChronological = state.transactions
-          .map(function (tx, index) {
-            return { tx: tx, originalIndex: index };
-          })
-          .sort(function (a, b) {
-            const cmp = String(a.tx.date || '').localeCompare(String(b.tx.date || ''));
-            return cmp !== 0 ? cmp : a.originalIndex - b.originalIndex;
-          })
-          .map(function (item, seqIdx) {
-            return Object.assign({}, item.tx, {
-              docRef: '#' + String(seqIdx + 1).padStart(3, '0')
-            });
-          });
-
-        let startDateISO = null;
-        let endDateISO = null;
-        let periodLabelText = '';
-
-        if (periodMode === 'selected_month') {
-          const firstDay = new Date(state.currentYear, state.currentMonth, 1);
-          const lastDay = new Date(state.currentYear, state.currentMonth + 1, 0);
-          startDateISO = toISODate(firstDay);
-          endDateISO = toISODate(lastDay);
-          const monthTitle = firstDay.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-          periodLabelText = 'Período de referência: ' + monthTitle.charAt(0).toUpperCase() + monthTitle.slice(1) + ' (' + formatDateBR(startDateISO) + ' a ' + formatDateBR(endDateISO) + ')';
-        } else if (periodMode === 'last_30') {
-          const endD = new Date();
-          const startD = new Date();
-          startD.setDate(endD.getDate() - 30);
-          startDateISO = toISODate(startD);
-          endDateISO = toISODate(endD);
-          periodLabelText = 'Período de referência: Últimos 30 dias (' + formatDateBR(startDateISO) + ' a ' + formatDateBR(endDateISO) + ')';
-        } else if (periodMode === 'last_90') {
-          const endD = new Date();
-          const startD = new Date();
-          startD.setDate(endD.getDate() - 90);
-          startDateISO = toISODate(startD);
-          endDateISO = toISODate(endD);
-          periodLabelText = 'Período de referência: Últimos 90 dias (' + formatDateBR(startDateISO) + ' a ' + formatDateBR(endDateISO) + ')';
-        } else {
-          periodLabelText = 'Período de referência: Todo o histórico registrado';
-        }
-
-        document.getElementById('statement-period-subtitle').textContent = periodLabelText;
-
-        let previousBalance = 0;
-        const inPeriodTxs = [];
-
-        allChronological.forEach(function (tx) {
-          const signedVal = tx.type === 'income' ? Number(tx.amount) : -Number(tx.amount);
-          if (startDateISO && tx.date < startDateISO) {
-            previousBalance += signedVal;
-          } else if (!endDateISO || tx.date <= endDateISO) {
-            inPeriodTxs.push(tx);
-          }
-        });
-
-        let runningBalance = previousBalance;
-        let totalCredits = 0;
-        let creditsCount = 0;
-        let totalDebits = 0;
-        let debitsCount = 0;
-
-        const ledgerRows = inPeriodTxs.map(function (tx) {
-          const amount = Number(tx.amount) || 0;
-          if (tx.type === 'income') {
-            runningBalance += amount;
-            totalCredits += amount;
-            creditsCount++;
-          } else {
-            runningBalance -= amount;
-            totalDebits += amount;
-            debitsCount++;
-          }
-          return Object.assign({}, tx, {
-            accumulatedBalance: runningBalance
-          });
-        });
-
-        const finalPeriodBalance = runningBalance;
-
-        const prevEl = document.getElementById('stmt-prev-balance');
-        prevEl.textContent = formatBRL(previousBalance);
-        prevEl.className = 'block text-lg font-extrabold mt-1 tabular-nums ' + (previousBalance >= 0 ? 'text-white' : 'text-rose-400');
-
-        document.getElementById('stmt-total-credits').textContent = '+ ' + formatBRL(totalCredits);
-        document.getElementById('stmt-credits-count').textContent = creditsCount + (creditsCount === 1 ? ' lançamento a crédito' : ' lançamentos a crédito');
-
-        document.getElementById('stmt-total-debits').textContent = '- ' + formatBRL(totalDebits);
-        document.getElementById('stmt-debits-count').textContent = debitsCount + (debitsCount === 1 ? ' lançamento a débito' : ' lançamentos a débito');
-
-        const finalCard = document.getElementById('stmt-final-card');
-        const finalEl = document.getElementById('stmt-final-balance');
-        const finalStatus = document.getElementById('stmt-final-status');
-        finalEl.textContent = formatBRL(finalPeriodBalance);
-
-        if (finalPeriodBalance >= 0) {
-          finalCard.className = 'bg-emerald-500/20 border border-emerald-400/40 rounded-xl p-4';
-          finalEl.className = 'block text-lg font-extrabold text-emerald-300 mt-1 tabular-nums';
-          finalStatus.textContent = 'Saldo credor / positivo';
-        } else {
-          finalCard.className = 'bg-rose-500/25 border border-rose-400/40 rounded-xl p-4';
-          finalEl.className = 'block text-lg font-extrabold text-rose-300 mt-1 tabular-nums';
-          finalStatus.textContent = 'Saldo devedor / negativo';
-        }
-
-        let visibleRows = ledgerRows.filter(function (row) {
-          if (typeMode !== 'all' && row.type !== typeMode) return false;
-          if (searchQuery) {
-            const catLabel = getCategoryInfo(row.type, row.category).label.toLowerCase();
-            const matchDesc = row.description.toLowerCase().includes(searchQuery);
-            const matchNote = row.note && row.note.toLowerCase().includes(searchQuery);
-            const matchDoc = row.docRef.toLowerCase().includes(searchQuery);
-            const matchCat = catLabel.includes(searchQuery);
-            if (!matchDesc && !matchNote && !matchDoc && !matchCat) return false;
-          }
-          return true;
-        });
-
-        if (sortOrder === 'desc') {
-          visibleRows = visibleRows.slice().reverse();
-        }
-
-        const tbody = document.getElementById('bank-statement-body');
-        const emptyBox = document.getElementById('bank-statement-empty');
-        document.getElementById('stmt-row-counter').textContent = visibleRows.length + (visibleRows.length === 1 ? ' movimentação exibida' : ' movimentações exibidas');
-
-        if (visibleRows.length === 0 && ledgerRows.length === 0) {
-          tbody.innerHTML = '';
-          emptyBox.classList.remove('hidden');
-          return;
-        }
-
-        emptyBox.classList.add('hidden');
-
-        const prevBalanceClass = previousBalance >= 0 ? 'text-slate-800' : 'text-rose-600';
-        const startRowHTML =
-          '<tr class="bg-slate-50/90 font-semibold text-slate-600">' +
-            '<td class="py-3 px-5 text-xs whitespace-nowrap tabular-nums">' + (startDateISO ? formatDateBR(startDateISO) : 'Início') + '</td>' +
-            '<td class="py-3 px-4 text-xs tracking-wide uppercase text-slate-700">SALDO ANTERIOR TRANSPORTADO</td>' +
-            '<td class="py-3 px-4 text-xs font-mono text-slate-400">—</td>' +
-            '<td class="py-3 px-4 text-right text-xs text-slate-400">—</td>' +
-            '<td class="py-3 px-5 text-right text-xs sm:text-sm font-bold tabular-nums ' + prevBalanceClass + '">' + formatBRL(previousBalance) + '</td>' +
-          '</tr>';
-
-        const movementRowsHTML = visibleRows.length === 0
-          ? '<tr><td colspan="5" class="py-8 px-4 text-center text-xs text-slate-400">Nenhum lançamento corresponde ao filtro de natureza ou busca aplicado.</td></tr>'
-          : visibleRows.map(function (row) {
-              const isIncome = row.type === 'income';
-              const cat = getCategoryInfo(row.type, row.category);
-              const accClass = row.accumulatedBalance >= 0 ? 'text-slate-900' : 'text-rose-600';
-              return '<tr class="hover:bg-blue-50/30 transition">' +
-                '<td class="py-3 px-5 text-xs font-medium text-slate-600 whitespace-nowrap tabular-nums">' + formatDateBR(row.date) + '</td>' +
-                '<td class="py-3 px-4">' +
-                  '<div class="flex flex-wrap items-center gap-2">' +
-                    '<span class="font-semibold text-slate-800">' + escapeHTML(row.description) + '</span>' +
-                    '<span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-md" style="background:' + cat.color + '18; color:' + cat.color + '">' + escapeHTML(cat.label) + '</span>' +
-                  '</div>' +
-                  (row.note ? '<p class="text-[11px] text-slate-400 mt-0.5">' + escapeHTML(row.note) + '</p>' : '') +
-                '</td>' +
-                '<td class="py-3 px-4 text-xs font-mono text-slate-500 whitespace-nowrap">' + escapeHTML(row.docRef) + '</td>' +
-                '<td class="py-3 px-4 text-right font-bold whitespace-nowrap tabular-nums ' + (isIncome ? 'text-emerald-600' : 'text-rose-600') + '">' +
-                  (isIncome ? '+ ' : '- ') + formatBRL(row.amount) +
-                '</td>' +
-                '<td class="py-3 px-5 text-right font-bold whitespace-nowrap tabular-nums ' + accClass + '">' +
-                  formatBRL(row.accumulatedBalance) +
-                '</td>' +
-              '</tr>';
-            }).join('');
-
-        const finalBalanceClass = finalPeriodBalance >= 0 ? 'text-emerald-700' : 'text-rose-700';
-        const endRowHTML =
-          '<tr class="bg-slate-100/90 border-t-2 border-slate-300 font-bold">' +
-            '<td class="py-3.5 px-5 text-xs whitespace-nowrap text-slate-600 tabular-nums">' + (endDateISO ? formatDateBR(endDateISO) : 'Atual') + '</td>' +
-            '<td class="py-3.5 px-4 text-xs tracking-wide uppercase text-slate-900">SALDO FINAL DO PERÍODO</td>' +
-            '<td class="py-3.5 px-4 text-xs font-mono text-slate-400">—</td>' +
-            '<td class="py-3.5 px-4 text-right text-xs text-slate-500 tabular-nums">' +
-              '<span class="text-emerald-600">+' + formatBRL(totalCredits) + '</span> / <span class="text-rose-600">-' + formatBRL(totalDebits) + '</span>' +
-            '</td>' +
-            '<td class="py-3.5 px-5 text-right text-xs sm:text-sm font-extrabold tabular-nums ' + finalBalanceClass + '">' +
-              formatBRL(finalPeriodBalance) +
-            '</td>' +
-          '</tr>';
-
-        tbody.innerHTML = startRowHTML + movementRowsHTML + endRowHTML;
-      }
-
-      function renderReports() {
-        renderBankStatement();
-        renderMonthlyBarChart();
-
-        const rankingEl = document.getElementById('category-ranking-list');
-        if (!rankingEl) return;
-
-        const expenses = getPeriodTransactions().filter(function (t) { return t.type === 'expense'; });
-        const totalExp = expenses.reduce(function (s, t) { return s + Number(t.amount); }, 0);
-
-        if (totalExp <= 0) {
-          rankingEl.innerHTML = '<p class="text-xs text-slate-400 py-8 text-center">Nenhuma despesa registrada no período selecionado para gerar o ranking.</p>';
-          return;
-        }
-
-        const grouped = {};
-        expenses.forEach(function (t) {
-          grouped[t.category] = (grouped[t.category] || 0) + Number(t.amount);
-        });
-
-        const sorted = Object.keys(grouped).map(function (catId) {
-          const info = getCategoryInfo('expense', catId);
-          return {
-            id: catId,
-            label: info.label,
-            color: info.color,
-            amount: grouped[catId],
-            pct: (grouped[catId] / totalExp) * 100
-          };
-        }).sort(function (a, b) {
-          return b.amount - a.amount;
-        });
-
-        rankingEl.innerHTML = sorted.map(function (item) {
-          return '<div class="space-y-1.5">' +
-            '<div class="flex items-center justify-between text-xs gap-2">' +
-              '<span class="font-semibold text-slate-700 flex items-center gap-2 truncate">' +
-                '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:' + item.color + '"></span>' +
-                escapeHTML(item.label) +
-              '</span>' +
-              '<span class="font-bold text-slate-800 shrink-0 tabular-nums">' + formatBRL(item.amount) + ' (' + item.pct.toFixed(0) + '%)</span>' +
-            '</div>' +
-            '<div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">' +
-              '<div class="h-2 rounded-full transition-all duration-300" style="width:' + item.pct.toFixed(1) + '%; background:' + item.color + '"></div>' +
-            '</div>' +
-          '</div>';
-        }).join('');
-      }
-
-      function renderCategoriesTab() {
-        const expList = document.getElementById('expense-categories-list');
-        const incList = document.getElementById('income-categories-list');
-        if (!expList || !incList) return;
-
-        const totalCats = CATEGORIES.expense.length + CATEGORIES.income.length;
-        const navBadge = document.getElementById('nav-cat-badge');
-        if (navBadge) navBadge.textContent = String(totalCats);
-
-        document.getElementById('expense-cat-count').textContent = String(CATEGORIES.expense.length);
-        document.getElementById('income-cat-count').textContent = String(CATEGORIES.income.length);
-
-        function buildCategoryCards(type) {
-          const list = CATEGORIES[type] || [];
-          return list.map(function (cat) {
-            const bucketBadge = type === 'expense' && BUCKET_LABELS[cat.defaultBucket]
-              ? '<span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-md ' + BUCKET_LABELS[cat.defaultBucket].badge + '">' + BUCKET_LABELS[cat.defaultBucket].label + '</span>'
-              : '<span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">Receita</span>';
-
-            const actionHTML = cat.custom
-              ? '<button type="button" data-del-cat="' + type + ':' + escapeHTML(cat.id) + '" class="text-[11px] font-semibold text-rose-600 hover:text-rose-800 px-2 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer">Excluir</button>'
-              : '<span class="text-[10px] font-medium text-slate-400">Padrão</span>';
-
-            return '<div class="p-3.5 rounded-xl border border-slate-200/90 bg-slate-50/50 flex items-center justify-between gap-2">' +
-              '<div class="flex items-center gap-2.5 min-w-0">' +
-                '<span class="w-3.5 h-3.5 rounded-full shrink-0 border border-black/10" style="background:' + escapeHTML(cat.color) + '"></span>' +
-                '<div class="min-w-0">' +
-                  '<p class="text-xs sm:text-sm font-bold text-slate-800 truncate">' + escapeHTML(cat.label) + '</p>' +
-                  '<div class="mt-1">' + bucketBadge + '</div>' +
-                '</div>' +
-              '</div>' +
-              '<div class="shrink-0">' + actionHTML + '</div>' +
-            '</div>';
-          }).join('');
-        }
-
-        expList.innerHTML = buildCategoryCards('expense');
-        incList.innerHTML = buildCategoryCards('income');
-      }
-
-      function renderAll() {
-        updatePeriodLabel();
-        populateFilterCategories();
-        renderDashboard();
-        renderTransactionsTable();
-        renderGoals();
-        renderReports();
-        renderCategoriesTab();
-      }
-
-      // 12. CONTROLE DOS MODAIS E FORMULÁRIOS
-      function setTransactionTypeUI(type, selectedCategory) {
-        document.getElementById('tx-type-value').value = type;
-        const btnExp = document.getElementById('btn-type-expense');
-        const btnInc = document.getElementById('btn-type-income');
-        const bucketWrapper = document.getElementById('tx-bucket-wrapper');
-
-        if (type === 'income') {
-          btnInc.className = 'py-2 text-xs font-bold rounded-lg bg-emerald-600 text-white shadow-xs transition cursor-pointer';
-          btnExp.className = 'py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
-          bucketWrapper.classList.add('opacity-40', 'pointer-events-none');
-        } else {
-          btnExp.className = 'py-2 text-xs font-bold rounded-lg bg-rose-600 text-white shadow-xs transition cursor-pointer';
-          btnInc.className = 'py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
-          bucketWrapper.classList.remove('opacity-40', 'pointer-events-none');
-        }
-
-        const catSelect = document.getElementById('tx-category');
-        const list = CATEGORIES[type] || [];
-        catSelect.innerHTML = list.map(function (c) {
-          return '<option value="' + c.id + '">' + escapeHTML(c.label) + '</option>';
-        }).join('');
-
-        if (selectedCategory) {
-          catSelect.value = selectedCategory;
-        } else if (type === 'expense' && list[0]) {
-          document.getElementById('tx-bucket').value = list[0].defaultBucket || 'essential';
-        }
-      }
-
-      function openTransactionModal(editId) {
-        const modal = document.getElementById('transaction-modal');
-        const errorBox = document.getElementById('tx-form-error');
-        errorBox.classList.add('hidden');
-        errorBox.textContent = '';
-
-        if (editId) {
-          const tx = state.transactions.find(function (t) { return t.id === editId; });
-          if (!tx) return;
-          document.getElementById('tx-modal-title').textContent = 'Editar Lançamento';
-          document.getElementById('tx-id').value = tx.id;
-          setTransactionTypeUI(tx.type, tx.category);
-          document.getElementById('tx-description').value = tx.description;
-          document.getElementById('tx-amount').value = String(tx.amount).replace('.', ',');
-          document.getElementById('tx-date').value = tx.date;
-          document.getElementById('tx-bucket').value = tx.bucket || 'essential';
-          document.getElementById('tx-note').value = tx.note || '';
-        } else {
-          document.getElementById('tx-modal-title').textContent = 'Novo Lançamento';
-          document.getElementById('tx-id').value = '';
-          setTransactionTypeUI('expense');
-          document.getElementById('tx-description').value = '';
-          document.getElementById('tx-amount').value = '';
-          document.getElementById('tx-note').value = '';
-          document.getElementById('tx-date').value = getTodayISO();
-        }
-
-        modal.classList.add('is-open');
-        setTimeout(function () {
-          document.getElementById('tx-description').focus();
-        }, 50);
-      }
-
-      function closeTransactionModal() {
-        document.getElementById('transaction-modal').classList.remove('is-open');
-      }
-
-      function openGoalModal() {
-        const errorBox = document.getElementById('goal-form-error');
-        errorBox.classList.add('hidden');
-        document.getElementById('goal-title').value = '';
-        document.getElementById('goal-target').value = '';
-        document.getElementById('goal-current').value = '';
-        const nextYear = new Date();
-        nextYear.setFullYear(nextYear.getFullYear() + 1);
-        document.getElementById('goal-deadline').value = nextYear.toISOString().split('T')[0];
-        document.getElementById('goal-modal').classList.add('is-open');
-      }
-
-      function closeGoalModal() {
-        document.getElementById('goal-modal').classList.remove('is-open');
-      }
-
-      function openDepositModal(goalId) {
-        const goal = state.goals.find(function (g) { return g.id === goalId; });
-        if (!goal) return;
-        document.getElementById('deposit-form-error').classList.add('hidden');
-        document.getElementById('deposit-goal-id').value = goal.id;
-        document.getElementById('deposit-modal-title').textContent = 'Aportar em: ' + goal.title;
-        document.getElementById('deposit-amount').value = '';
-        document.getElementById('deposit-modal').classList.add('is-open');
-      }
-
-      function closeDepositModal() {
-        document.getElementById('deposit-modal').classList.remove('is-open');
-      }
-
-      function exportCSV() {
-        const list = getPeriodTransactions();
-        if (list.length === 0) {
-          showToast('Não há lançamentos neste mês para exportar.', true);
-          return;
-        }
-        const headers = ['Data', 'Tipo', 'Descricao', 'Categoria', 'Classificacao', 'Valor', 'Observacao'];
-        const rows = list.map(function (t) {
-          return [
-            formatDateBR(t.date),
-            t.type === 'income' ? 'Receita' : 'Despesa',
-            '"' + String(t.description).replace(/"/g, '""') + '"',
-            '"' + getCategoryInfo(t.type, t.category).label + '"',
-            t.type === 'income' ? 'Entrada' : (BUCKET_LABELS[t.bucket] ? BUCKET_LABELS[t.bucket].label : ''),
-            t.type === 'income' ? t.amount : -t.amount,
-            '"' + String(t.note || '').replace(/"/g, '""') + '"'
-          ].join(';');
-        });
-        const csv = '\uFEFF' + [headers.join(';')].concat(rows).join('\n');
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'finflow_' + state.currentYear + '_' + String(state.currentMonth + 1).padStart(2, '0') + '.csv';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast('Arquivo CSV exportado!');
-      }
-
-      function exportJSONBackup() {
-        const backupObj = Object.assign({}, buildSerializablePayload(), {
-          app: 'FinFlow',
-          exportedAt: new Date().toISOString()
-        });
-        const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'finflow_backup_' + getTodayISO() + '.json';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast('Backup JSON baixado!');
-      }
-
-      function handleImportJSONFile(file) {
-        const feedbackEl = document.getElementById('sync-form-feedback');
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          try {
-            const parsed = JSON.parse(String(ev.target.result || '{}'));
-            if (!Array.isArray(parsed.transactions) && !Array.isArray(parsed.goals)) {
-              throw new Error('Formato inválido');
-            }
-            applyPayloadToState(parsed);
-            saveState();
-            renderAll();
-            if (feedbackEl) {
-              feedbackEl.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold';
-              feedbackEl.textContent = 'Backup importado e salvo com sucesso!';
-              feedbackEl.classList.remove('hidden');
-            }
-            showToast('Backup importado com sucesso!');
-          } catch (err) {
-            if (feedbackEl) {
-              feedbackEl.className = 'p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold';
-              feedbackEl.textContent = 'Arquivo JSON inválido. Selecione um backup exportado pelo FinFlow.';
-              feedbackEl.classList.remove('hidden');
-            }
-          }
-        };
-        reader.readAsText(file);
-      }
-
-      function triggerPWAInstall() {
-        if (!deferredInstallPrompt) {
-          showToast('No celular, use o menu do navegador e toque em "Adicionar à tela inicial".');
-          return;
-        }
-        deferredInstallPrompt.prompt();
-        deferredInstallPrompt.userChoice.then(function (choiceResult) {
-          if (choiceResult && choiceResult.outcome === 'accepted') {
-            showToast('Aplicativo FinFlow instalado!');
-          }
-          deferredInstallPrompt = null;
-          document.getElementById('install-pwa-btn').classList.add('hidden');
-          document.getElementById('modal-install-pwa-btn').classList.add('hidden');
-        });
-      }
-
+// ... existing code ... -->
       // 13. INICIALIZAÇÃO E BINDING DE EVENTOS
       function init() {
         setupDynamicManifest();
         loadState();
         renderAll();
 
-        // Tela de Login / Conta
-        const loginModal = document.getElementById('login-modal');
-        function openLoginModal() {
-          const errEl = document.getElementById('login-form-error');
-          if (errEl) errEl.classList.add('hidden');
-          const emailInput = document.getElementById('login-email');
-          const spaceInput = document.getElementById('login-space-key');
-          if (emailInput) emailInput.value = state.userSession && state.userSession.email ? state.userSession.email : '';
-          if (spaceInput) spaceInput.value = state.syncCode || '';
-          loginModal.classList.add('is-open');
-          setTimeout(function () {
-            if (emailInput) emailInput.focus();
-          }, 50);
-        }
-
-        function closeLoginModal() {
-          loginModal.classList.remove('is-open');
-        }
-
-        document.getElementById('header-account-btn').addEventListener('click', openLoginModal);
-        document.getElementById('close-login-modal-btn').addEventListener('click', closeLoginModal);
-        document.getElementById('login-guest-btn').addEventListener('click', function () {
-          closeLoginModal();
-          showToast('Modo local ativo.');
-        });
-
-        document.getElementById('logout-session-btn').addEventListener('click', function () {
-          state.userSession = null;
-          safeStorage.removeItem(AUTH_SESSION_KEY);
-          updateSyncStatusUI(state.syncCode ? 'connected' : 'local');
-          closeLoginModal();
-          showToast('Você saiu da conta.');
-        });
-
-        document.getElementById('login-form').addEventListener('submit', function (e) {
-          e.preventDefault();
-          const errEl = document.getElementById('login-form-error');
-          const emailVal = (document.getElementById('login-email').value || '').trim();
-          const rawSpace = (document.getElementById('login-space-key').value || '').trim();
-
-          if (!emailVal || emailVal.length < 2) {
-            errEl.textContent = 'Informe seu e-mail ou identificador para entrar.';
-            errEl.classList.remove('hidden');
-            document.getElementById('login-email').focus();
-            return;
-          }
-
-          errEl.classList.add('hidden');
-          state.userSession = { email: emailVal, loggedAt: new Date().toISOString() };
-          safeStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(state.userSession));
-
-          const derivedSpace = sanitizeSyncCode(rawSpace) || ('user-' + sanitizeSyncCode(emailVal));
-          closeLoginModal();
-          updateSyncStatusUI('local');
-
-          if (derivedSpace.length >= 3) {
-            connectSyncSpace(derivedSpace, false);
-          }
-          showToast('Bem-vindo(a), ' + emailVal + '!');
-        });
-
-        if (state.syncCode) {
-          connectSyncSpace(state.syncCode, false);
-        }
+        // Conecta automaticamente ao espaço compartilhado e busca dados da URL sem exigir login
+        connectSyncSpace(state.syncCode || DEFAULT_SYNC_SPACE, false);
 
         const feedInputEl = document.getElementById('remote-feed-url');
         if (feedInputEl) {
           feedInputEl.value = remoteFeedUrl;
         }
-        if (remoteFeedUrl) {
-          fetchRemoteFeed(remoteFeedUrl, false);
-        }
+        fetchRemoteFeed(remoteFeedUrl, false);
+
+        // Atualiza automaticamente ao voltar para a aba/app e periodicamente em segundo plano
+        window.addEventListener('focus', function () {
+          if (!isPushingToGitHub) {
+            fetchRemoteFeed(remoteFeedUrl, false);
+          }
+        });
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible' && !isPushingToGitHub) {
+            fetchRemoteFeed(remoteFeedUrl, false);
+          }
+        });
+        setInterval(function () {
+          if (document.visibilityState === 'visible' && !isPushingToGitHub) {
+            fetchRemoteFeed(remoteFeedUrl, false);
+          }
+        }, 30000);
 
         // Captura evento de instalação de PWA (Chrome / Edge / Android / Desktop)
         window.addEventListener('beforeinstallprompt', function (e) {
@@ -2817,7 +1109,7 @@
         document.getElementById('install-pwa-btn').addEventListener('click', triggerPWAInstall);
         document.getElementById('modal-install-pwa-btn').addEventListener('click', triggerPWAInstall);
 
-        // Modal de Acesso Automático, Dados Atualizados & Instalador
+        // Modal de Configurações de Atualização Automática & Instalador
         const syncModal = document.getElementById('sync-modal');
         populateGitHubFormFromConfig();
 
@@ -2855,10 +1147,15 @@
               saveGitHubConfigToStorage();
               updateGitHubUI(
                 ghConfig.enabled
-                  ? 'Envio automático ativado após alterações.'
+                  ? (ghConfig.includeHtml
+                      ? 'Envio automático ativo para dados.json e index.html após alterações.'
+                      : 'Envio automático ativo para dados.json após alterações.')
                   : 'Envio automático pausado.',
                 ghConfig.enabled ? 'ok' : 'idle'
               );
+              if (ghConfig.enabled && ghConfig.includeHtml && ghConfig.token) {
+                pushUpdatedFilesToGitHub(false);
+              }
             });
           }
         });
@@ -2868,33 +1165,17 @@
         });
 
         document.getElementById('save-remote-feed-btn').addEventListener('click', function () {
-          const chosenUrl = (feedInputEl ? feedInputEl.value : '').trim();
-          remoteFeedUrl = chosenUrl;
-          safeStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify({ syncCode: state.syncCode, remoteFeedUrl: remoteFeedUrl }));
-          if (remoteFeedUrl) {
-            fetchRemoteFeed(remoteFeedUrl, true);
-          } else {
-            updateSyncStatusUI('local');
-          }
-        });
-
-        document.getElementById('refresh-remote-feed-btn').addEventListener('click', function () {
-          const chosenUrl = (feedInputEl ? feedInputEl.value : '').trim() || remoteFeedUrl;
-          if (!chosenUrl) {
-            showToast('Informe uma URL JSON para buscar dados.', true);
-            return;
-          }
+          const chosenUrl = (feedInputEl ? feedInputEl.value : '').trim() || './dados.json';
           remoteFeedUrl = chosenUrl;
           safeStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify({ syncCode: state.syncCode, remoteFeedUrl: remoteFeedUrl }));
           fetchRemoteFeed(remoteFeedUrl, true);
         });
 
-        document.getElementById('clear-remote-feed-btn').addEventListener('click', function () {
-          remoteFeedUrl = '';
-          if (feedInputEl) feedInputEl.value = '';
-          safeStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify({ syncCode: state.syncCode, remoteFeedUrl: '' }));
-          updateSyncStatusUI('local', 'Busca automática de URL desativada');
-          showToast('URL automática removida.');
+        document.getElementById('refresh-remote-feed-btn').addEventListener('click', function () {
+          const chosenUrl = (feedInputEl ? feedInputEl.value : '').trim() || remoteFeedUrl || './dados.json';
+          remoteFeedUrl = chosenUrl;
+          safeStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify({ syncCode: state.syncCode, remoteFeedUrl: remoteFeedUrl }));
+          fetchRemoteFeed(remoteFeedUrl, true);
         });
 
         document.getElementById('export-json-backup-btn').addEventListener('click', exportJSONBackup);
