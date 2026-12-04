@@ -808,13 +808,16 @@
         <!-- Envio Automático para o GitHub (Gatilho de Deploy no Render) -->
         <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200/80 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-indigo-950">2. Envio Automático Após Novos Lançamentos (GitHub &rarr; Render)</span>
+            <span class="text-xs font-bold text-indigo-950">2. Envio Automático Após Novos Lançamentos (Servidor &rarr; GitHub &rarr; Render)</span>
             <span id="github-auto-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Auto Ativo</span>
           </div>
           <p class="text-xs text-slate-600 leading-relaxed">
-            Sempre que você criar, editar ou excluir um lançamento, o arquivo <code>dados.json</code> é enviado automaticamente ao GitHub para refletir em todos os aparelhos.
+            Sempre que você criar, editar ou excluir um lançamento, o <code>dados.json</code> protegido pela senha é enviado automaticamente ao GitHub pelo servidor do Gon$Eleni. <strong>Nenhum aparelho precisa de token.</strong>
           </p>
 
+          <details class="rounded-xl bg-white/70 border border-indigo-100 px-3 py-2">
+          <summary class="text-[11px] font-semibold text-slate-600 cursor-pointer select-none">Avançado: enviar direto com token próprio (opcional)</summary>
+          <div class="pt-3 space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label for="gh-owner" class="block text-[11px] font-semibold text-slate-700 mb-1">Usuário / Dono</label>
@@ -836,8 +839,10 @@
 
           <div>
             <label for="gh-token" class="block text-[11px] font-semibold text-slate-700 mb-1">GitHub Personal Access Token (Contents: Read &amp; Write)</label>
-            <input type="password" id="gh-token" placeholder="ghp_... ou github_pat_..." class="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input type="password" id="gh-token" placeholder="Deixe em branco para usar o servidor" class="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
+          </div>
+          </details>
 
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
             <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
@@ -1102,6 +1107,9 @@
       const GH_CONFIG_KEY = 'goneleni_github_autopush_v1';
       const DEFAULT_SYNC_SPACE = 'gon-eleni-josegoncalo220768-prog';
       const OLD_REPO_NAME = 'finflow';
+      // Servidor que guarda o token do GitHub e grava o dados.json (Supabase Edge Function)
+      const SAVE_ENDPOINT = 'https://vosfrczpuzvxpincyyvz.supabase.co/functions/v1/gon-eleni-save';
+      const SAVE_APIKEY = '';
       const REPO_NAME = 'gon-eleni';
       const memoryStorage = {};
       let usingMemoryFallback = false;
@@ -1332,6 +1340,22 @@
           ['encrypt', 'decrypt']
         );
       }
+      // Prova de escrita: derivada da chave da senha. O servidor só guarda/compara o hash dela (wv).
+      async function writeProofFor(key) {
+        const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key));
+        const prefix = new TextEncoder().encode('gon-eleni-write:');
+        const buf = new Uint8Array(prefix.length + raw.length);
+        buf.set(prefix, 0);
+        buf.set(raw, prefix.length);
+        return sha256Hex(buf);
+      }
+      async function sha256Hex(data) {
+        const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data;
+        const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+        return Array.from(digest).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+      }
+      let pendingWriteAuth = null; // prova da senha anterior, usada no 1º envio após alterar a senha
+
       async function encryptPayload(payload) {
         const iv = crypto.getRandomValues(new Uint8Array(12));
         const plain = new TextEncoder().encode(JSON.stringify(payload));
@@ -1342,7 +1366,8 @@
           updatedAt: payload.updatedAt,
           kdf: { name: 'PBKDF2', hash: 'SHA-256', iter: cryptoIter, salt: bytesToB64(cryptoSalt) },
           iv: bytesToB64(iv),
-          data: bytesToB64(cipher)
+          data: bytesToB64(cipher),
+          wv: await sha256Hex(await writeProofFor(cryptoKey))
         };
       }
       async function decryptEnvelope(env, key) {
@@ -1424,7 +1449,7 @@
             try { syncChannel.postMessage({ type: 'state_updated', payload: stored }); } catch (e) {}
           }
           if (state.syncCode) pushStateToRemote(stored);
-          if (ghConfig.enabled && ghConfig.token) scheduleGitHubAutoPush();
+          if (ghConfig.enabled) scheduleGitHubAutoPush();
         });
       }
 
@@ -1439,7 +1464,8 @@
             if (authBooted) showAuthScreen('login');
             return false;
           }
-          if (isUnlocked && ts <= lastKnownRemoteUpdatedAt) return false;
+          // Senha alterada em outro aparelho (salt diferente) vale mesmo se o arquivo for mais antigo
+          if (isUnlocked && ts <= lastKnownRemoteUpdatedAt && sameSalt(obj)) return false;
           try {
             const payload = await decryptEnvelope(obj, cryptoKey);
             if (!sameSalt(obj)) {
@@ -1709,9 +1735,7 @@
             await rememberAuth(remember);
             saveState();
             hideAuthScreen();
-            showToast(ghConfig.token
-              ? 'Senha criada! Enviando dados protegidos ao GitHub...'
-              : 'Senha criada! Informe o token do GitHub nas configurações para proteger também o dados.json do site.');
+            showToast('Senha criada! Enviando dados protegidos...');
           } else if (authMode === 'change') {
             const current = document.getElementById('auth-current').value;
             const currentKey = await deriveKey(current, cryptoSalt, cryptoIter);
@@ -1719,6 +1743,10 @@
               setAuthMessage('A senha atual está incorreta.');
               return;
             }
+            pendingWriteAuth = {
+              proof: await writeProofFor(cryptoKey),
+              rawKey: bytesToB64(await crypto.subtle.exportKey('raw', cryptoKey))
+            };
             cryptoSalt = crypto.getRandomValues(new Uint8Array(16));
             cryptoIter = PBKDF2_ITER;
             cryptoKey = await deriveKey(pwd, cryptoSalt, cryptoIter);
@@ -2145,7 +2173,7 @@
       }
 
       function scheduleGitHubAutoPush() {
-        if (!ghConfig.enabled || !ghConfig.token) return;
+        if (!ghConfig.enabled || !(ghConfig.token || SAVE_ENDPOINT)) return;
         if (autoPushTimer) clearTimeout(autoPushTimer);
         autoPushTimer = setTimeout(function () {
           pushUpdatedFilesToGitHub(false);
@@ -2227,13 +2255,71 @@
         }
       }
 
+      // Envia o dados.json protegido pelo servidor (sem token no aparelho)
+      async function pushViaServer(isManual) {
+        if (!SAVE_ENDPOINT) return false;
+        if (!(lockEnabled && isUnlocked && cryptoKey)) {
+          const m = lockEnabled ? 'Entre com a senha para enviar.' : 'Crie uma senha (Configurações → Senha de Acesso) para ativar o envio automático.';
+          updateGitHubUI(m, 'error');
+          if (isManual) showToast(m, true);
+          return false;
+        }
+        isPushingToGitHub = true;
+        updateGitHubUI('Enviando alterações pelo servidor...', 'syncing');
+        try {
+          await persistChain;
+          const envelope = await buildStoredObject();
+          const auth = pendingWriteAuth || { proof: await writeProofFor(cryptoKey), rawKey: bytesToB64(await crypto.subtle.exportKey('raw', cryptoKey)) };
+          const post = function (extra) {
+            const headers = { 'Content-Type': 'application/json' };
+            if (SAVE_APIKEY) { headers['apikey'] = SAVE_APIKEY; headers['Authorization'] = 'Bearer ' + SAVE_APIKEY; }
+            return fetch(SAVE_ENDPOINT, {
+              method: 'POST',
+              headers: headers,
+              body: JSON.stringify(Object.assign({ envelope: envelope, proof: auth.proof }, extra || {}))
+            });
+          };
+          let resp = await post();
+          if (resp.status === 428) {
+            // 1º envio: o arquivo atual ainda não tem verificador; o servidor confere a chave uma única vez
+            resp = await post({ bootstrapKey: auth.rawKey });
+          }
+          let result = {};
+          try { result = await resp.json(); } catch (e) {}
+          if (resp.ok) {
+            pendingWriteAuth = null;
+            const timeNow = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            updateGitHubUI('Enviado às ' + timeNow + ' (Render em atualização)', 'ok');
+            if (isManual) showToast('Dados enviados! Render atualizando...');
+            return true;
+          }
+          if (resp.status === 409 && result.error === 'stale') {
+            updateGitHubUI('Há dados mais novos de outro aparelho; atualizando...', 'error');
+            fetchRemoteFeed(remoteFeedUrl, false);
+            return false;
+          }
+          if (resp.status === 403 && result.error === 'proof') {
+            updateGitHubUI('Envio recusado: a senha foi alterada em outro aparelho.', 'error');
+            fetchRemoteFeed(remoteFeedUrl, false);
+            if (isManual) showToast('Envio recusado: a senha foi alterada em outro aparelho.', true);
+            return false;
+          }
+          throw new Error(result.message || result.error || ('HTTP ' + resp.status));
+        } catch (err) {
+          const m = 'Falha ao enviar: ' + (err && err.message ? err.message : 'erro de conexão');
+          updateGitHubUI(m, 'error');
+          if (isManual) showToast(m, true);
+          return false;
+        } finally {
+          unlockAllPanelButtons();
+        }
+      }
+
       // Envia dados.json e opcionalmente index.html para o GitHub
       async function pushUpdatedFilesToGitHub(isManual) {
         unlockAllPanelButtons();
         if (!ghConfig.token) {
-          updateGitHubUI('Informe o GitHub Personal Access Token para enviar.', 'error');
-          if (isManual) showToast('Informe o GitHub Personal Access Token.', true);
-          return false;
+          return pushViaServer(isManual);
         }
 
         isPushingToGitHub = true;
