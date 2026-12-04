@@ -1829,6 +1829,8 @@
             renderAll();
             hideAuthScreen();
             showToast('Bem-vindo!');
+            if (localDirty) scheduleGitHubAutoPush(); // alterações deste aparelho que ficaram sem enviar
+            else detectUnsentChanges();
             fetchRemoteFeed(remoteFeedUrl, false);
           } else if (authMode === 'setup') {
             cryptoSalt = crypto.getRandomValues(new Uint8Array(16));
