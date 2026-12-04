@@ -113,9 +113,9 @@
           <span class="hidden md:inline">Instalar App</span>
         </button>
 
-        <button type="button" id="open-sync-modal-btn" title="Sincronizar entre PC e Celular" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 text-xs font-semibold px-3 py-2.5 rounded-xl transition cursor-pointer">
-          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
-          <span id="sync-header-label" class="hidden sm:inline">Sincronizar</span>
+        <button type="button" id="open-sync-modal-btn" title="Atualizar dados / Fonte remota / Backup" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 text-xs font-semibold px-3 py-2.5 rounded-xl transition cursor-pointer">
+          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+          <span id="sync-header-label" class="hidden sm:inline">Dados &amp; Nuvem</span>
         </button>
 
         <button type="button" id="header-account-btn" title="Conta / Tela de Login" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 text-xs font-semibold px-3 py-2.5 rounded-xl transition cursor-pointer">
@@ -756,8 +756,8 @@
     <div class="modal-card bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
-          <h3 id="sync-modal-title" class="text-base font-bold text-slate-900">Sincronização PC ↔ Celular &amp; Instalador</h3>
-          <p class="text-[11px] text-slate-500">Mantenha lançamentos, metas e categorias iguais em todos os aparelhos</p>
+          <h3 id="sync-modal-title" class="text-base font-bold text-slate-900">Acesso Automático, Dados Atualizados &amp; App</h3>
+          <p class="text-[11px] text-slate-500">Abra em qualquer aparelho sem precisar configurar código manual</p>
         </div>
         <button type="button" id="close-sync-modal-btn" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg cursor-pointer" aria-label="Fechar">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -767,32 +767,87 @@
       <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto text-xs sm:text-sm">
         <div id="sync-form-feedback" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
 
-        <!-- Código de Espaço para Conectar Dispositivos -->
+        <!-- Fonte Automática de Dados Atualizados via URL (ex: dados.json no Render/GitHub) -->
         <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200/80 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-blue-900">1. Código de Sincronização (Mesmo código no PC e Celular)</span>
-            <span id="sync-badge-state" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">Local</span>
+            <span class="text-xs font-bold text-blue-900">1. Fonte Automática de Dados Atualizados (URL JSON)</span>
+            <span id="sync-badge-state" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Pronto</span>
           </div>
           <p class="text-xs text-slate-600 leading-relaxed">
-            Use o mesmo código no computador e no celular. Toda alteração feita em um aparelho atualiza o outro em tempo real na nuvem.
+            Informe uma URL pública de JSON (por exemplo <code>./dados.json</code> no seu site do Render ou link raw do GitHub). Ao abrir o site em qualquer aparelho, os dados dessa URL são buscados automaticamente sem precisar digitar código.
           </p>
           <div class="flex flex-col sm:flex-row gap-2">
-            <input type="text" id="sync-space-code" placeholder="Ex: familia-finflow-2026" class="flex-1 px-3.5 py-2 text-sm font-mono bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            <button type="button" id="generate-sync-code-btn" class="px-3 py-2 text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl transition cursor-pointer shrink-0">
-              Gerar Código
-            </button>
-            <button type="button" id="copy-sync-code-btn" class="px-3 py-2 text-xs font-semibold bg-white hover:bg-slate-100 text-blue-700 border border-blue-200 rounded-xl transition cursor-pointer shrink-0">
-              Copiar
+            <input type="text" id="remote-feed-url" placeholder="./dados.json ou https://..." class="flex-1 px-3.5 py-2 text-xs sm:text-sm font-mono bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button type="button" id="save-remote-feed-btn" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition cursor-pointer shrink-0">
+              Salvar &amp; Atualizar
             </button>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <span id="sync-last-update-label" class="text-[11px] text-slate-500">Nenhuma sincronização remota ativa</span>
+            <span id="sync-last-update-label" class="text-[11px] text-slate-500">Salvamento automático no navegador ativo</span>
             <div class="flex items-center gap-2">
-              <button type="button" id="disconnect-sync-btn" class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-white/80 rounded-lg transition cursor-pointer">
-                Usar Só Local
+              <button type="button" id="clear-remote-feed-btn" class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-white/80 rounded-lg transition cursor-pointer">
+                Limpar URL
               </button>
-              <button type="button" id="connect-sync-btn" class="px-4 py-1.5 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-xs transition cursor-pointer">
-                Conectar &amp; Sincronizar
+              <button type="button" id="refresh-remote-feed-btn" class="px-3 py-1.5 text-xs font-semibold bg-white hover:bg-slate-100 text-blue-700 border border-blue-200 rounded-lg transition cursor-pointer">
+                Buscar Agora
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Envio Automático para o GitHub (Gatilho de Deploy no Render) -->
+        <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200/80 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-indigo-950">1B. Envio Automático Após Atualizações (GitHub &rarr; Render)</span>
+            <span id="github-auto-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">Desativado</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Configure seu repositório e token do GitHub para que, após cada alteração nos seus dados, o sistema envie automaticamente <code>dados.json</code> (e opcionalmente <code>index.html</code>) para o GitHub, atualizando seu site no Render sem precisar enviar arquivos na mão.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="gh-owner" class="block text-[11px] font-semibold text-slate-700 mb-1">Usuário / Dono</label>
+              <input type="text" id="gh-owner" placeholder="josegoncalo220768-prog" class="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="gh-repo" class="block text-[11px] font-semibold text-slate-700 mb-1">Repositório</label>
+              <input type="text" id="gh-repo" placeholder="finflow" class="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="gh-branch" class="block text-[11px] font-semibold text-slate-700 mb-1">Branch</label>
+              <input type="text" id="gh-branch" placeholder="main" class="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="gh-data-path" class="block text-[11px] font-semibold text-slate-700 mb-1">Caminho do JSON no Repo</label>
+              <input type="text" id="gh-data-path" placeholder="dados.json" class="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div>
+            <label for="gh-token" class="block text-[11px] font-semibold text-slate-700 mb-1">GitHub Personal Access Token (Contents: Read &amp; Write)</label>
+            <input type="password" id="gh-token" placeholder="ghp_... ou github_pat_..." class="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+              <input type="checkbox" id="gh-auto-push-enabled" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <span>Enviar automaticamente após alterações</span>
+            </label>
+            <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+              <input type="checkbox" id="gh-include-html" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <span>Enviar também <code>index.html</code></span>
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span id="gh-push-status-text" class="text-[11px] text-slate-500">Aguardando configuração do GitHub</span>
+            <div class="flex items-center gap-2">
+              <button type="button" id="save-gh-config-btn" class="px-3.5 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white rounded-lg transition cursor-pointer">
+                Salvar Config
+              </button>
+              <button type="button" id="push-gh-now-btn" class="px-3.5 py-1.5 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition cursor-pointer">
+                Enviar Agora
               </button>
             </div>
           </div>
@@ -807,7 +862,7 @@
             </button>
           </div>
           <p class="text-xs text-slate-600 leading-relaxed">
-            Após publicar este <strong>index.html</strong> como <em>Static Site</em> no <strong>Render</strong>, abra a URL no navegador do celular:
+            Abra a URL do seu site no <strong>Render</strong> no celular e adicione à tela inicial para abrir direto como aplicativo:
           </p>
           <ul class="text-xs text-slate-600 list-disc pl-4 space-y-1">
             <li><strong>Android (Chrome):</strong> toque no menu <strong>⋮</strong> e escolha <strong>"Instalar aplicativo"</strong> ou <strong>"Adicionar à tela inicial"</strong>.</li>
@@ -817,14 +872,14 @@
 
         <!-- Backup / Transferência Manual via JSON -->
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-          <span class="block text-xs font-bold text-slate-800">3. Backup ou Transferência Rápida (Arquivo JSON)</span>
-          <p class="text-xs text-slate-500">Exporte um arquivo completo ou cole/importe o backup em outro aparelho quando quiser.</p>
+          <span class="block text-xs font-bold text-slate-800">3. Exportar ou Importar Dados (Arquivo JSON)</span>
+          <p class="text-xs text-slate-500">Baixe seus dados atualizados (você pode até salvar como <code>dados.json</code> no seu repositório do GitHub para o Render servir automaticamente) ou importe em outro aparelho.</p>
           <div class="flex flex-wrap gap-2">
             <button type="button" id="export-json-backup-btn" class="px-3.5 py-2 text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white rounded-xl transition cursor-pointer">
-              Baixar Backup (.json)
+              Baixar Dados (.json)
             </button>
             <button type="button" id="trigger-import-json-btn" class="px-3.5 py-2 text-xs font-semibold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-xl transition cursor-pointer">
-              Importar Backup (.json)
+              Importar Dados (.json)
             </button>
             <input type="file" id="import-json-file-input" accept=".json,application/json" class="hidden" />
           </div>
@@ -1015,6 +1070,7 @@
       const STORAGE_KEY = 'finflow_clean_v2';
       const SYNC_CONFIG_KEY = 'finflow_sync_config_v1';
       const AUTH_SESSION_KEY = 'finflow_auth_session_v1';
+      const GH_CONFIG_KEY = 'finflow_github_autopush_v1';
       const memoryStorage = {};
       let usingMemoryFallback = false;
       let deferredInstallPrompt = null;
@@ -1023,6 +1079,19 @@
       let currentUser = null;
       let unsubscribeRemote = null;
       let isApplyingRemoteSnapshot = false;
+      let remoteFeedUrl = './dados.json';
+      let autoPushTimer = null;
+      let isPushingToGitHub = false;
+
+      const ghConfig = {
+        enabled: false,
+        includeHtml: false,
+        owner: 'josegoncalo220768-prog',
+        repo: 'finflow',
+        branch: 'main',
+        dataPath: 'dados.json',
+        token: ''
+      };
 
       const safeStorage = {
         getItem: function (key) {
@@ -1242,6 +1311,15 @@
         }, 2800);
       }
 
+      function getPeriodTransactions(year, month) {
+        const y = typeof year === 'number' ? year : state.currentYear;
+        const m = typeof month === 'number' ? month : state.currentMonth;
+        const prefix = y + '-' + String(m + 1).padStart(2, '0') + '-';
+        return state.transactions.filter(function (tx) {
+          return typeof tx.date === 'string' && tx.date.indexOf(prefix) === 0;
+        });
+      }
+
       // 5. PERSISTÊNCIA LOCAL + SINCRONIZAÇÃO EM NUVEM ENTRE APARELHOS
       function sanitizeSyncCode(raw) {
         return String(raw || '')
@@ -1301,34 +1379,79 @@
 
         if (mode === 'connected') {
           if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
-          if (headerLabel) headerLabel.textContent = 'Sincronizado';
+          if (headerLabel) headerLabel.textContent = 'Dados Atualizados';
           if (badge) {
             badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-            badge.textContent = 'Nuvem Ativa';
+            badge.textContent = 'Fonte Ativa';
           }
-          if (lastUpdateEl) lastUpdateEl.textContent = detailText || ('Código: ' + state.syncCode);
-          if (storageInd) storageInd.textContent = 'Sincronizado em tempo real (Espaço: ' + state.syncCode + ')';
+          if (lastUpdateEl) lastUpdateEl.textContent = detailText || ('Fonte: ' + remoteFeedUrl);
+          if (storageInd) storageInd.textContent = 'Dados sincronizados automaticamente via ' + remoteFeedUrl;
         } else if (mode === 'syncing') {
           if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0';
-          if (headerLabel) headerLabel.textContent = 'Sincronizando...';
+          if (headerLabel) headerLabel.textContent = 'Atualizando...';
           if (badge) {
             badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
-            badge.textContent = 'Conectando';
+            badge.textContent = 'Buscando';
           }
           if (lastUpdateEl && detailText) lastUpdateEl.textContent = detailText;
         } else {
-          if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
-          if (headerLabel) headerLabel.textContent = 'Sincronizar';
+          if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
+          if (headerLabel) headerLabel.textContent = 'Dados & Nuvem';
           if (badge) {
             badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
-            badge.textContent = 'Somente Local';
+            badge.textContent = 'Acesso Direto';
           }
-          if (lastUpdateEl) lastUpdateEl.textContent = detailText || 'Modo local ativo (sem código de nuvem)';
+          if (lastUpdateEl) lastUpdateEl.textContent = detailText || 'Acesso direto sem código obrigatório';
           if (storageInd) {
             storageInd.textContent = usingMemoryFallback
               ? 'Sessão ativa (modo memória protegido)'
-              : 'Dados salvos neste aparelho (clique em Sincronizar para ligar outros aparelhos)';
+              : 'Pronto para acesso em qualquer aparelho com dados atualizados';
           }
+        }
+      }
+
+      async function fetchRemoteFeed(customUrl, showFeedback) {
+        const targetUrl = String(customUrl || remoteFeedUrl || '').trim();
+        const feedbackEl = document.getElementById('sync-form-feedback');
+        if (!targetUrl) return false;
+
+        updateSyncStatusUI('syncing', 'Buscando dados atualizados em ' + targetUrl + '...');
+        try {
+          const separator = targetUrl.includes('?') ? '&' : '?';
+          const cacheBustedUrl = targetUrl + separator + '_t=' + Date.now();
+          const resp = await fetch(cacheBustedUrl, { cache: 'no-store' });
+          if (!resp.ok) {
+            throw new Error('HTTP ' + resp.status);
+          }
+          const parsed = await resp.json();
+          const dataObj = parsed && parsed.payload ? parsed.payload : parsed;
+          if (!dataObj || (!Array.isArray(dataObj.transactions) && !Array.isArray(dataObj.goals))) {
+            throw new Error('JSON sem estrutura de dados');
+          }
+
+          isApplyingRemoteSnapshot = true;
+          applyPayloadToState(dataObj);
+          safeStorage.setItem(STORAGE_KEY, JSON.stringify(buildSerializablePayload()));
+          isApplyingRemoteSnapshot = false;
+          renderAll();
+
+          const timeNow = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+          updateSyncStatusUI('connected', 'Dados atualizados de ' + targetUrl + ' às ' + timeNow);
+
+          if (feedbackEl && showFeedback) {
+            feedbackEl.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold';
+            feedbackEl.textContent = 'Dados atualizados carregados automaticamente de "' + targetUrl + '"!';
+            feedbackEl.classList.remove('hidden');
+          }
+          return true;
+        } catch (err) {
+          updateSyncStatusUI('local', 'Usando dados salvos neste aparelho (URL remota não encontrada no momento).');
+          if (feedbackEl && showFeedback) {
+            feedbackEl.className = 'p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold';
+            feedbackEl.textContent = 'Não foi possível ler "' + targetUrl + '" agora. O app continua funcionando normalmente com os dados salvos neste aparelho.';
+            feedbackEl.classList.remove('hidden');
+          }
+          return false;
         }
       }
 
@@ -1381,11 +1504,6 @@
         const feedbackEl = document.getElementById('sync-form-feedback');
 
         if (!cleanCode || cleanCode.length < 3) {
-          if (feedbackEl && showFeedback) {
-            feedbackEl.className = 'p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold';
-            feedbackEl.textContent = 'Digite um código de sincronização com pelo menos 3 caracteres (ex: familia-2026).';
-            feedbackEl.classList.remove('hidden');
-          }
           return;
         }
 
@@ -1395,17 +1513,12 @@
         }
 
         state.syncCode = cleanCode;
-        safeStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify({ syncCode: cleanCode }));
+        safeStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify({ syncCode: cleanCode, remoteFeedUrl: remoteFeedUrl }));
         updateSyncStatusUI('syncing', 'Conectando ao espaço "' + cleanCode + '"...');
 
         const ready = await ensureFirebaseReady();
         if (!ready || !firestoreDb || !currentUser) {
-          updateSyncStatusUI('local', 'Nuvem indisponível neste ambiente; dados salvos localmente.');
-          if (feedbackEl && showFeedback) {
-            feedbackEl.className = 'p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold';
-            feedbackEl.textContent = 'Código salvo neste aparelho, mas o serviço de nuvem não está disponível neste ambiente. Use o Backup JSON para transferir dados.';
-            feedbackEl.classList.remove('hidden');
-          }
+          updateSyncStatusUI('local');
           return;
         }
 
@@ -1452,25 +1565,202 @@
           updateSyncStatusUI('connected', 'Conectado ao código "' + cleanCode + '"');
           if (feedbackEl && showFeedback) {
             feedbackEl.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold';
-            feedbackEl.textContent = 'Sincronização ativada com o código "' + cleanCode + '". Use o mesmo código no outro aparelho.';
+            feedbackEl.textContent = 'Sincronização ativada com o código "' + cleanCode + '".';
             feedbackEl.classList.remove('hidden');
           }
         } catch (err) {
-          updateSyncStatusUI('local', 'Não foi possível conectar agora.');
+          updateSyncStatusUI('local');
         }
       }
 
-      function disconnectSyncSpace() {
-        if (unsubscribeRemote) {
-          unsubscribeRemote();
-          unsubscribeRemote = null;
+      function encodeUtf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(String(str || ''));
+        let binary = '';
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
         }
-        state.syncCode = '';
-        safeStorage.removeItem(SYNC_CONFIG_KEY);
-        const inputEl = document.getElementById('sync-space-code');
-        if (inputEl) inputEl.value = '';
-        updateSyncStatusUI('local');
-        showToast('Sincronização em nuvem desconectada.');
+        return btoa(binary);
+      }
+
+      function updateGitHubUI(statusText, badgeType) {
+        const badge = document.getElementById('github-auto-badge');
+        const statusEl = document.getElementById('gh-push-status-text');
+        if (badge) {
+          if (badgeType === 'syncing') {
+            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+            badge.textContent = 'Enviando...';
+          } else if (badgeType === 'ok') {
+            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+            badge.textContent = 'Ativo';
+          } else if (badgeType === 'error') {
+            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800';
+            badge.textContent = 'Erro';
+          } else if (ghConfig.enabled) {
+            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800';
+            badge.textContent = 'Auto Ativo';
+          } else {
+            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
+            badge.textContent = 'Desativado';
+          }
+        }
+        if (statusEl && statusText) {
+          statusEl.textContent = statusText;
+        }
+      }
+
+      function readGitHubFormIntoConfig() {
+        const ownerEl = document.getElementById('gh-owner');
+        const repoEl = document.getElementById('gh-repo');
+        const branchEl = document.getElementById('gh-branch');
+        const pathEl = document.getElementById('gh-data-path');
+        const tokenEl = document.getElementById('gh-token');
+        const enabledEl = document.getElementById('gh-auto-push-enabled');
+        const includeHtmlEl = document.getElementById('gh-include-html');
+
+        if (ownerEl) ghConfig.owner = ownerEl.value.trim();
+        if (repoEl) ghConfig.repo = repoEl.value.trim();
+        if (branchEl) ghConfig.branch = branchEl.value.trim() || 'main';
+        if (pathEl) ghConfig.dataPath = pathEl.value.trim().replace(/^\/+/, '') || 'dados.json';
+        if (tokenEl) ghConfig.token = tokenEl.value.trim();
+        if (enabledEl) ghConfig.enabled = Boolean(enabledEl.checked);
+        if (includeHtmlEl) ghConfig.includeHtml = Boolean(includeHtmlEl.checked);
+      }
+
+      function populateGitHubFormFromConfig() {
+        const ownerEl = document.getElementById('gh-owner');
+        const repoEl = document.getElementById('gh-repo');
+        const branchEl = document.getElementById('gh-branch');
+        const pathEl = document.getElementById('gh-data-path');
+        const tokenEl = document.getElementById('gh-token');
+        const enabledEl = document.getElementById('gh-auto-push-enabled');
+        const includeHtmlEl = document.getElementById('gh-include-html');
+
+        if (ownerEl) ownerEl.value = ghConfig.owner || '';
+        if (repoEl) repoEl.value = ghConfig.repo || '';
+        if (branchEl) branchEl.value = ghConfig.branch || 'main';
+        if (pathEl) pathEl.value = ghConfig.dataPath || 'dados.json';
+        if (tokenEl) tokenEl.value = ghConfig.token || '';
+        if (enabledEl) enabledEl.checked = Boolean(ghConfig.enabled);
+        if (includeHtmlEl) includeHtmlEl.checked = Boolean(ghConfig.includeHtml);
+      }
+
+      function saveGitHubConfigToStorage() {
+        safeStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig));
+      }
+
+      async function upsertFileOnGitHub(filePath, contentString, commitMessage) {
+        const cleanPath = String(filePath || '').replace(/^\/+/, '');
+        const baseApiUrl =
+          'https://api.github.com/repos/' +
+          encodeURIComponent(ghConfig.owner) +
+          '/' +
+          encodeURIComponent(ghConfig.repo) +
+          '/contents/' +
+          cleanPath.split('/').map(encodeURIComponent).join('/');
+
+        const headers = {
+          'Authorization': 'Bearer ' + ghConfig.token,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        };
+
+        let existingSha = null;
+        const getUrl = baseApiUrl + '?ref=' + encodeURIComponent(ghConfig.branch || 'main');
+        const getResp = await fetch(getUrl, { method: 'GET', headers: headers, cache: 'no-store' });
+        if (getResp.ok) {
+          const fileMeta = await getResp.json();
+          if (fileMeta && fileMeta.sha) {
+            existingSha = fileMeta.sha;
+          }
+        } else if (getResp.status !== 404) {
+          const errText = await getResp.text();
+          throw new Error('Falha ao consultar arquivo no GitHub (' + getResp.status + '): ' + errText);
+        }
+
+        const bodyObj = {
+          message: commitMessage,
+          content: encodeUtf8ToBase64(contentString),
+          branch: ghConfig.branch || 'main'
+        };
+        if (existingSha) {
+          bodyObj.sha = existingSha;
+        }
+
+        const putResp = await fetch(baseApiUrl, {
+          method: 'PUT',
+          headers: headers,
+          body: JSON.stringify(bodyObj)
+        });
+
+        if (!putResp.ok) {
+          const putErr = await putResp.text();
+          throw new Error('Falha ao enviar "' + cleanPath + '" (' + putResp.status + '): ' + putErr);
+        }
+      }
+
+      async function pushUpdatedFilesToGitHub(isManual) {
+        if (isPushingToGitHub || isApplyingRemoteSnapshot) return false;
+        if (!ghConfig.owner || !ghConfig.repo || !ghConfig.token) {
+          if (isManual) {
+            updateGitHubUI('Preencha Usuário, Repositório e Token do GitHub.', 'error');
+            showToast('Preencha Usuário, Repositório e Token do GitHub.', true);
+          }
+          return false;
+        }
+
+        isPushingToGitHub = true;
+        updateGitHubUI('Enviando arquivos atualizados ao GitHub...', 'syncing');
+
+        try {
+          const stamp = new Date().toISOString();
+          const dataPayload = Object.assign({}, buildSerializablePayload(), {
+            app: 'FinFlow',
+            updatedAt: stamp
+          });
+          const jsonText = JSON.stringify(dataPayload, null, 2);
+          const dataTargetPath = ghConfig.dataPath || 'dados.json';
+
+          await upsertFileOnGitHub(
+            dataTargetPath,
+            jsonText,
+            'chore(finflow): atualizar ' + dataTargetPath + ' em ' + stamp
+          );
+
+          if (ghConfig.includeHtml) {
+            const htmlSnapshot = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            await upsertFileOnGitHub(
+              'index.html',
+              htmlSnapshot,
+              'chore(finflow): atualizar index.html em ' + stamp
+            );
+          }
+
+          const nowTime = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+          updateGitHubUI('Enviado para ' + ghConfig.owner + '/' + ghConfig.repo + ' às ' + nowTime + ' (Render em atualização)', 'ok');
+          if (isManual) {
+            showToast('Arquivos enviados para o GitHub! O Render atualizará em instantes.');
+          }
+          return true;
+        } catch (err) {
+          updateGitHubUI(err && err.message ? err.message : 'Erro ao enviar para o GitHub.', 'error');
+          if (isManual) {
+            showToast('Erro ao enviar para o GitHub. Verifique o Token e o repositório.', true);
+          }
+          return false;
+        } finally {
+          isPushingToGitHub = false;
+        }
+      }
+
+      function scheduleGitHubAutoPush() {
+        if (!ghConfig.enabled || isApplyingRemoteSnapshot) return;
+        if (autoPushTimer) {
+          clearTimeout(autoPushTimer);
+        }
+        updateGitHubUI('Alteração detectada — envio automático agendado...', 'syncing');
+        autoPushTimer = setTimeout(function () {
+          pushUpdatedFilesToGitHub(false);
+        }, 1800);
       }
 
       function loadState() {
@@ -1495,9 +1785,22 @@
             if (syncCfg && syncCfg.syncCode) {
               state.syncCode = sanitizeSyncCode(syncCfg.syncCode);
             }
+            if (syncCfg && typeof syncCfg.remoteFeedUrl === 'string') {
+              remoteFeedUrl = syncCfg.remoteFeedUrl;
+            }
           } catch (e) {
             state.syncCode = '';
           }
+        }
+
+        try {
+          const urlParams = new URLSearchParams(window.location.search || '');
+          const queryFeed = urlParams.get('dados') || urlParams.get('feed');
+          if (queryFeed) {
+            remoteFeedUrl = queryFeed.trim();
+          }
+        } catch (e) {
+          // Ignora erro de URLSearchParams
         }
 
         const rawSession = safeStorage.getItem(AUTH_SESSION_KEY);
@@ -1512,7 +1815,31 @@
           }
         }
 
+        const rawGh = safeStorage.getItem(GH_CONFIG_KEY);
+        if (rawGh) {
+          try {
+            const parsedGh = JSON.parse(rawGh);
+            if (parsedGh && typeof parsedGh === 'object') {
+              ghConfig.enabled = Boolean(parsedGh.enabled);
+              ghConfig.includeHtml = Boolean(parsedGh.includeHtml);
+              if (parsedGh.owner) ghConfig.owner = String(parsedGh.owner);
+              if (parsedGh.repo) ghConfig.repo = String(parsedGh.repo);
+              if (parsedGh.branch) ghConfig.branch = String(parsedGh.branch);
+              if (parsedGh.dataPath) ghConfig.dataPath = String(parsedGh.dataPath);
+              if (parsedGh.token) ghConfig.token = String(parsedGh.token);
+            }
+          } catch (e) {
+            // Mantém configuração padrão
+          }
+        }
+
         updateSyncStatusUI('local');
+        updateGitHubUI(
+          ghConfig.enabled
+            ? 'Envio automático ativo para ' + ghConfig.owner + '/' + ghConfig.repo + ' (' + ghConfig.dataPath + ')'
+            : 'Aguardando configuração do GitHub',
+          ghConfig.enabled ? 'ok' : 'idle'
+        );
       }
 
       function saveState() {
@@ -1520,21 +1847,10 @@
         if (state.syncCode) {
           pushStateToRemote();
         }
+        scheduleGitHubAutoPush();
       }
 
       // 6. PERÍODO E NAVEGAÇÃO
-      function getPeriodTransactions(year, month) {
-        const targetYear = typeof year === 'number' ? year : state.currentYear;
-        const targetMonth = typeof month === 'number' ? month : state.currentMonth;
-        return state.transactions.filter(function (tx) {
-          if (!tx.date) return false;
-          const parts = tx.date.split('-').map(Number);
-          return parts[0] === targetYear && (parts[1] - 1) === targetMonth;
-        }).sort(function (a, b) {
-          return b.date.localeCompare(a.date);
-        });
-      }
-
       function updatePeriodLabel() {
         const d = new Date(state.currentYear, state.currentMonth, 1);
         const label = d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
@@ -1932,10 +2248,8 @@
         const searchQuery = (searchInputEl.value || '').trim().toLowerCase();
         const sortOrder = sortOrderEl.value;
 
-        // Atualiza data/hora de emissão
         document.getElementById('statement-issued-at').textContent = formatDateTimeNowBR();
 
-        // Ordena todos os lançamentos cronologicamente (data ascendente, desempate pela ordem de criação)
         const allChronological = state.transactions
           .map(function (tx, index) {
             return { tx: tx, originalIndex: index };
@@ -1950,7 +2264,6 @@
             });
           });
 
-        // Define limites de data conforme o filtro selecionado
         let startDateISO = null;
         let endDateISO = null;
         let periodLabelText = '';
@@ -1982,7 +2295,6 @@
 
         document.getElementById('statement-period-subtitle').textContent = periodLabelText;
 
-        // Calcula Saldo Anterior (soma líquida de todas as movimentações anteriores ao início do período)
         let previousBalance = 0;
         const inPeriodTxs = [];
 
@@ -1995,7 +2307,6 @@
           }
         });
 
-        // Calcula Saldo Acumulado cronologicamente linha a linha sobre o período
         let runningBalance = previousBalance;
         let totalCredits = 0;
         let creditsCount = 0;
@@ -2020,7 +2331,6 @@
 
         const finalPeriodBalance = runningBalance;
 
-        // Atualiza blocos do resumo consolidado
         const prevEl = document.getElementById('stmt-prev-balance');
         prevEl.textContent = formatBRL(previousBalance);
         prevEl.className = 'block text-lg font-extrabold mt-1 tabular-nums ' + (previousBalance >= 0 ? 'text-white' : 'text-rose-400');
@@ -2046,7 +2356,6 @@
           finalStatus.textContent = 'Saldo devedor / negativo';
         }
 
-        // Aplica filtros de visualização (Natureza e Busca Rápida) mantendo o saldo acumulado real da linha
         let visibleRows = ledgerRows.filter(function (row) {
           if (typeMode !== 'all' && row.type !== typeMode) return false;
           if (searchQuery) {
@@ -2076,7 +2385,6 @@
 
         emptyBox.classList.add('hidden');
 
-        // Linha inicial de SALDO ANTERIOR TRANSPORTADO
         const prevBalanceClass = previousBalance >= 0 ? 'text-slate-800' : 'text-rose-600';
         const startRowHTML =
           '<tr class="bg-slate-50/90 font-semibold text-slate-600">' +
@@ -2087,7 +2395,6 @@
             '<td class="py-3 px-5 text-right text-xs sm:text-sm font-bold tabular-nums ' + prevBalanceClass + '">' + formatBRL(previousBalance) + '</td>' +
           '</tr>';
 
-        // Linhas cronológicas de movimentação
         const movementRowsHTML = visibleRows.length === 0
           ? '<tr><td colspan="5" class="py-8 px-4 text-center text-xs text-slate-400">Nenhum lançamento corresponde ao filtro de natureza ou busca aplicado.</td></tr>'
           : visibleRows.map(function (row) {
@@ -2113,7 +2420,6 @@
               '</tr>';
             }).join('');
 
-        // Linha final de SALDO FINAL DO PERÍODO
         const finalBalanceClass = finalPeriodBalance >= 0 ? 'text-emerald-700' : 'text-rose-700';
         const endRowHTML =
           '<tr class="bg-slate-100/90 border-t-2 border-slate-300 font-bold">' +
@@ -2483,17 +2789,21 @@
           updateSyncStatusUI('local');
 
           if (derivedSpace.length >= 3) {
-            const syncCodeInput = document.getElementById('sync-space-code');
-            if (syncCodeInput) syncCodeInput.value = derivedSpace;
             connectSyncSpace(derivedSpace, false);
           }
           showToast('Bem-vindo(a), ' + emailVal + '!');
         });
 
         if (state.syncCode) {
-          const codeInput = document.getElementById('sync-space-code');
-          if (codeInput) codeInput.value = state.syncCode;
           connectSyncSpace(state.syncCode, false);
+        }
+
+        const feedInputEl = document.getElementById('remote-feed-url');
+        if (feedInputEl) {
+          feedInputEl.value = remoteFeedUrl;
+        }
+        if (remoteFeedUrl) {
+          fetchRemoteFeed(remoteFeedUrl, false);
         }
 
         // Captura evento de instalação de PWA (Chrome / Edge / Android / Desktop)
@@ -2507,50 +2817,86 @@
         document.getElementById('install-pwa-btn').addEventListener('click', triggerPWAInstall);
         document.getElementById('modal-install-pwa-btn').addEventListener('click', triggerPWAInstall);
 
-        // Modal de Sincronização & Instalador
+        // Modal de Acesso Automático, Dados Atualizados & Instalador
         const syncModal = document.getElementById('sync-modal');
+        populateGitHubFormFromConfig();
+
         document.getElementById('open-sync-modal-btn').addEventListener('click', function () {
           const feedbackEl = document.getElementById('sync-form-feedback');
           if (feedbackEl) feedbackEl.classList.add('hidden');
-          const codeInput = document.getElementById('sync-space-code');
-          if (codeInput && state.syncCode) codeInput.value = state.syncCode;
+          if (feedInputEl) feedInputEl.value = remoteFeedUrl;
+          populateGitHubFormFromConfig();
           syncModal.classList.add('is-open');
         });
+
+        document.getElementById('save-gh-config-btn').addEventListener('click', function () {
+          readGitHubFormIntoConfig();
+          saveGitHubConfigToStorage();
+          updateGitHubUI(
+            ghConfig.enabled
+              ? 'Configuração salva! Alterações serão enviadas automaticamente para ' + ghConfig.owner + '/' + ghConfig.repo + '.'
+              : 'Configuração do GitHub salva.',
+            ghConfig.enabled ? 'ok' : 'idle'
+          );
+          showToast('Configuração do GitHub salva!');
+        });
+
+        document.getElementById('push-gh-now-btn').addEventListener('click', function () {
+          readGitHubFormIntoConfig();
+          saveGitHubConfigToStorage();
+          pushUpdatedFilesToGitHub(true);
+        });
+
+        ['gh-auto-push-enabled', 'gh-include-html'].forEach(function (chkId) {
+          const chk = document.getElementById(chkId);
+          if (chk) {
+            chk.addEventListener('change', function () {
+              readGitHubFormIntoConfig();
+              saveGitHubConfigToStorage();
+              updateGitHubUI(
+                ghConfig.enabled
+                  ? 'Envio automático ativado após alterações.'
+                  : 'Envio automático pausado.',
+                ghConfig.enabled ? 'ok' : 'idle'
+              );
+            });
+          }
+        });
+
         document.getElementById('close-sync-modal-btn').addEventListener('click', function () {
           syncModal.classList.remove('is-open');
         });
 
-        document.getElementById('generate-sync-code-btn').addEventListener('click', function () {
-          const randomPart = Math.random().toString(36).slice(2, 6);
-          const generated = 'finflow-' + state.currentYear + '-' + randomPart;
-          document.getElementById('sync-space-code').value = generated;
+        document.getElementById('save-remote-feed-btn').addEventListener('click', function () {
+          const chosenUrl = (feedInputEl ? feedInputEl.value : '').trim();
+          remoteFeedUrl = chosenUrl;
+          safeStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify({ syncCode: state.syncCode, remoteFeedUrl: remoteFeedUrl }));
+          if (remoteFeedUrl) {
+            fetchRemoteFeed(remoteFeedUrl, true);
+          } else {
+            updateSyncStatusUI('local');
+          }
         });
 
-        document.getElementById('copy-sync-code-btn').addEventListener('click', function () {
-          const codeVal = sanitizeSyncCode(document.getElementById('sync-space-code').value);
-          if (!codeVal) {
-            showToast('Digite ou gere um código primeiro.', true);
+        document.getElementById('refresh-remote-feed-btn').addEventListener('click', function () {
+          const chosenUrl = (feedInputEl ? feedInputEl.value : '').trim() || remoteFeedUrl;
+          if (!chosenUrl) {
+            showToast('Informe uma URL JSON para buscar dados.', true);
             return;
           }
-          const tempInput = document.createElement('input');
-          tempInput.value = codeVal;
-          document.body.appendChild(tempInput);
-          tempInput.select();
-          try {
-            document.execCommand('copy');
-            showToast('Código "' + codeVal + '" copiado!');
-          } catch (e) {
-            showToast('Código: ' + codeVal);
-          }
-          tempInput.remove();
+          remoteFeedUrl = chosenUrl;
+          safeStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify({ syncCode: state.syncCode, remoteFeedUrl: remoteFeedUrl }));
+          fetchRemoteFeed(remoteFeedUrl, true);
         });
 
-        document.getElementById('connect-sync-btn').addEventListener('click', function () {
-          const codeVal = document.getElementById('sync-space-code').value;
-          connectSyncSpace(codeVal, true);
+        document.getElementById('clear-remote-feed-btn').addEventListener('click', function () {
+          remoteFeedUrl = '';
+          if (feedInputEl) feedInputEl.value = '';
+          safeStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify({ syncCode: state.syncCode, remoteFeedUrl: '' }));
+          updateSyncStatusUI('local', 'Busca automática de URL desativada');
+          showToast('URL automática removida.');
         });
 
-        document.getElementById('disconnect-sync-btn').addEventListener('click', disconnectSyncSpace);
         document.getElementById('export-json-backup-btn').addEventListener('click', exportJSONBackup);
 
         const jsonFileInput = document.getElementById('import-json-file-input');
@@ -2692,6 +3038,11 @@
         document.getElementById('print-statement-btn').addEventListener('click', function () {
           window.print();
         });
+
+        // Toggle Receita / Despesa no Modal de Lançamento
+        document.getElementById('btn-type-expense').addEventListener('click', function () {
+          setTransactionTypeUI('expense');
+        });
         document.getElementById('btn-type-income').addEventListener('click', function () {
           setTransactionTypeUI('income');
         });
@@ -2766,7 +3117,6 @@
             showToast('Lançamento adicionado com sucesso!');
           }
 
-          // Atualiza o período visualizado para o mês do lançamento salvo
           const parts = date.split('-').map(Number);
           if (parts.length === 3) {
             state.currentYear = parts[0];
