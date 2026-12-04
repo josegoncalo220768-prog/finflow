@@ -1030,7 +1030,573 @@
         dataPath: 'dados.json',
         token: ''
       };
-// ... existing code ... -->
+
+      const CATEGORIES = {
+        expense: [
+          { id: 'housing', label: 'Moradia', color: '#2563eb', defaultBucket: 'essential' },
+          { id: 'food', label: 'Alimentação', color: '#0d9488', defaultBucket: 'essential' },
+          { id: 'transport', label: 'Transporte', color: '#6366f1', defaultBucket: 'essential' },
+          { id: 'health', label: 'Saúde', color: '#ec4899', defaultBucket: 'essential' },
+          { id: 'bills', label: 'Contas & Serviços', color: '#f97316', defaultBucket: 'essential' },
+          { id: 'leisure', label: 'Lazer & Estilo de Vida', color: '#f59e0b', defaultBucket: 'lifestyle' },
+          { id: 'shopping', label: 'Compras', color: '#8b5cf6', defaultBucket: 'lifestyle' },
+          { id: 'investments', label: 'Investimentos / Reserva', color: '#10b981', defaultBucket: 'savings' },
+          { id: 'other_expense', label: 'Outras Despesas', color: '#64748b', defaultBucket: 'lifestyle' }
+        ],
+        income: [
+          { id: 'salary', label: 'Salário', color: '#10b981' },
+          { id: 'freelance', label: 'Freelance / Extra', color: '#059669' },
+          { id: 'dividends', label: 'Rendimentos', color: '#14b8a6' },
+          { id: 'other_income', label: 'Outras Receitas', color: '#22c55e' }
+        ]
+      };
+
+      const DEFAULT_CATEGORIES = JSON.parse(JSON.stringify(CATEGORIES));
+
+      const now = new Date();
+      const state = {
+        currentYear: now.getFullYear(),
+        currentMonth: now.getMonth(),
+        activeTab: 'dashboard',
+        syncCode: DEFAULT_SYNC_SPACE,
+        lastUpdatedAt: 0,
+        transactions: [],
+        goals: [],
+        emergencyReserve: {
+          monthlyCost: 0,
+          months: 6,
+          currentSaved: 0
+        }
+      };
+
+      const safeStorage = {
+        getItem: function (key) {
+          try {
+            if (window.localStorage) {
+              return window.localStorage.getItem(key);
+            }
+          } catch (e) {
+            usingMemoryFallback = true;
+          }
+          return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+        },
+        setItem: function (key, value) {
+          try {
+            if (window.localStorage) {
+              window.localStorage.setItem(key, value);
+              return;
+            }
+          } catch (e) {
+            usingMemoryFallback = true;
+          }
+          memoryStorage[key] = String(value);
+        }
+      };
+
+      function showToast(message, isError) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const toast = document.createElement('div');
+        toast.className =
+          'px-4 py-3 rounded-xl shadow-lg text-xs font-semibold text-white transition-all duration-300 pointer-events-auto ' +
+          (isError ? 'bg-rose-600' : 'bg-slate-900');
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(function () {
+          toast.style.opacity = '0';
+          setTimeout(function () {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          }, 300);
+        }, 2800);
+      }
+
+      function formatBRL(value) {
+        const num = Number(value) || 0;
+        return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      }
+
+      function formatDateBR(dateStr) {
+        if (!dateStr) return '-';
+        const parts = String(dateStr).split('-');
+        if (parts.length !== 3) return dateStr;
+        return parts[2] + '/' + parts[1] + '/' + parts[0];
+      }
+
+      function parseMonetaryInput(raw) {
+        if (typeof raw === 'number') return raw;
+        if (!raw) return NaN;
+        let cleaned = String(raw).trim().replace(/\s+/g, '').replace(/^R\$\s*/i, '');
+        if (!cleaned) return NaN;
+        if (cleaned.indexOf(',') !== -1) {
+          cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+        } else if (/^\d{1,3}(\.\d{3})+$/.test(cleaned)) {
+          cleaned = cleaned.replace(/\./g, '');
+        }
+        return parseFloat(cleaned);
+      }
+
+      function getCategoryInfo(type, catId) {
+        const list = CATEGORIES[type] || [];
+        const found = list.find(function (c) { return c.id === catId; });
+        if (found) return found;
+        return type === 'income'
+          ? { id: 'other_income', label: 'Outras Receitas', color: '#22c55e' }
+          : { id: 'other_expense', label: 'Outras Despesas', color: '#64748b', defaultBucket: 'lifestyle' };
+      }
+
+      function getBucketLabel(bucket) {
+        if (bucket === 'essential') return 'Essencial (50%)';
+        if (bucket === 'savings') return 'Poupança (20%)';
+        return 'Estilo de Vida (30%)';
+      }
+
+      // Retorna os lançamentos correspondentes ao ano e mês informados
+      function getMonthTransactions(year, month) {
+        const prefix = year + '-' + String(month + 1).padStart(2, '0');
+        return state.transactions.filter(function (tx) {
+          return String(tx.date || '').indexOf(prefix) === 0;
+        });
+      }
+
+      // Monta o objeto serializável com dados, categorias customizadas e timestamp
+      function buildSerializablePayload() {
+        return {
+          updatedAt: Date.now(),
+          transactions: state.transactions,
+          goals: state.goals,
+          emergencyReserve: state.emergencyReserve,
+          customCategories: {
+            expense: (CATEGORIES.expense || []).filter(function (c) { return c.custom; }),
+            income: (CATEGORIES.income || []).filter(function (c) { return c.custom; })
+          }
+        };
+      }
+
+      // Salva o estado local e dispara sincronização automática quando aplicável
+      function saveState() {
+        try {
+          const payload = buildSerializablePayload();
+          state.lastUpdatedAt = payload.updatedAt;
+          lastKnownRemoteUpdatedAt = Math.max(lastKnownRemoteUpdatedAt, payload.updatedAt);
+          safeStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+
+          if (!isApplyingRemoteSnapshot && state.syncCode) {
+            pushStateToRemote();
+          }
+          if (!isApplyingRemoteSnapshot && ghConfig.enabled && ghConfig.token) {
+            scheduleGitHubAutoPush();
+          }
+        } catch (err) {
+          showToast('Não foi possível salvar os dados localmente.', true);
+        }
+      }
+
+      function applySerializablePayload(payload) {
+        if (!payload || typeof payload !== 'object') return false;
+        isApplyingRemoteSnapshot = true;
+        try {
+          if (Array.isArray(payload.transactions)) {
+            state.transactions = payload.transactions;
+          }
+          if (Array.isArray(payload.goals)) {
+            state.goals = payload.goals;
+          }
+          if (payload.emergencyReserve && typeof payload.emergencyReserve === 'object') {
+            state.emergencyReserve = {
+              monthlyCost: Number(payload.emergencyReserve.monthlyCost) || 0,
+              months: parseInt(payload.emergencyReserve.months, 10) || 6,
+              currentSaved: Number(payload.emergencyReserve.currentSaved) || 0
+            };
+          }
+          CATEGORIES.expense = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES.expense));
+          CATEGORIES.income = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES.income));
+          if (payload.customCategories && typeof payload.customCategories === 'object') {
+            if (Array.isArray(payload.customCategories.expense)) {
+              CATEGORIES.expense = CATEGORIES.expense.concat(payload.customCategories.expense);
+            }
+            if (Array.isArray(payload.customCategories.income)) {
+              CATEGORIES.income = CATEGORIES.income.concat(payload.customCategories.income);
+            }
+          }
+          if (payload.updatedAt) {
+            state.lastUpdatedAt = Number(payload.updatedAt) || Date.now();
+            lastKnownRemoteUpdatedAt = Math.max(lastKnownRemoteUpdatedAt, state.lastUpdatedAt);
+          }
+          safeStorage.setItem(STORAGE_KEY, JSON.stringify(buildSerializablePayload()));
+          return true;
+        } finally {
+          isApplyingRemoteSnapshot = false;
+        }
+      }
+
+      function updateSyncStatusUI(mode, customText) {
+        const dot = document.getElementById('sync-status-dot');
+        const label = document.getElementById('sync-header-label');
+        const badge = document.getElementById('sync-badge-state');
+        const lastUpdateLabel = document.getElementById('sync-last-update-label');
+        const footerInd = document.getElementById('storage-mode-indicator');
+
+        if (dot) {
+          dot.className = 'w-2 h-2 rounded-full shrink-0 ' + (mode === 'syncing' ? 'bg-amber-500' : 'bg-emerald-500');
+        }
+        if (label) {
+          label.textContent = mode === 'syncing' ? 'Atualizando...' : 'Sincronizado';
+        }
+        if (badge) {
+          badge.textContent = mode === 'syncing' ? 'Buscando...' : 'Automático';
+          badge.className =
+            'text-[10px] font-bold px-2 py-0.5 rounded-full ' +
+            (mode === 'syncing' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800');
+        }
+        if (customText && lastUpdateLabel) {
+          lastUpdateLabel.textContent = customText;
+        }
+        if (footerInd) {
+          footerInd.textContent = usingMemoryFallback
+            ? 'Modo de sessão ativa • Atualização automática ligada'
+            : 'Sincronização automática ativa • ' + remoteFeedUrl;
+        }
+      }
+
+      // Atualiza status visual e mensagens da integração com GitHub
+      function updateGitHubUI(statusMessage, statusType) {
+        const badge = document.getElementById('github-auto-badge');
+        const statusEl = document.getElementById('gh-push-status-text');
+        if (badge) {
+          if (ghConfig.enabled) {
+            badge.textContent = statusType === 'syncing' ? 'Enviando...' : 'Auto Ativo';
+            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full ' +
+              (statusType === 'syncing' ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800');
+          } else {
+            badge.textContent = 'Pausado';
+            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
+          }
+        }
+        if (statusEl && statusMessage) {
+          statusEl.textContent = statusMessage;
+          statusEl.className = 'text-[11px] ' + (statusType === 'error' ? 'text-rose-600 font-semibold' : 'text-slate-600');
+        }
+      }
+
+      // Preenche os campos do formulário GitHub com a configuração atual
+      function populateGitHubFormFromConfig() {
+        const ownerEl = document.getElementById('gh-owner');
+        const repoEl = document.getElementById('gh-repo');
+        const branchEl = document.getElementById('gh-branch');
+        const dataPathEl = document.getElementById('gh-data-path');
+        const tokenEl = document.getElementById('gh-token');
+        const autoEl = document.getElementById('gh-auto-push-enabled');
+        const htmlEl = document.getElementById('gh-include-html');
+
+        if (ownerEl) ownerEl.value = ghConfig.owner || 'josegoncalo220768-prog';
+        if (repoEl) repoEl.value = ghConfig.repo || 'finflow';
+        if (branchEl) branchEl.value = ghConfig.branch || 'main';
+        if (dataPathEl) dataPathEl.value = ghConfig.dataPath || 'dados.json';
+        if (tokenEl && ghConfig.token) tokenEl.value = ghConfig.token;
+        if (autoEl) autoEl.checked = Boolean(ghConfig.enabled);
+        if (htmlEl) htmlEl.checked = Boolean(ghConfig.includeHtml);
+      }
+
+      // Lê os valores digitados nos campos GitHub para ghConfig
+      function readGitHubFormIntoConfig() {
+        const ownerEl = document.getElementById('gh-owner');
+        const repoEl = document.getElementById('gh-repo');
+        const branchEl = document.getElementById('gh-branch');
+        const dataPathEl = document.getElementById('gh-data-path');
+        const tokenEl = document.getElementById('gh-token');
+        const autoEl = document.getElementById('gh-auto-push-enabled');
+        const htmlEl = document.getElementById('gh-include-html');
+
+        if (ownerEl) ghConfig.owner = (ownerEl.value || '').trim() || 'josegoncalo220768-prog';
+        if (repoEl) ghConfig.repo = (repoEl.value || '').trim() || 'finflow';
+        if (branchEl) ghConfig.branch = (branchEl.value || '').trim() || 'main';
+        if (dataPathEl) ghConfig.dataPath = (dataPathEl.value || '').trim() || 'dados.json';
+        if (tokenEl && tokenEl.value.trim()) ghConfig.token = tokenEl.value.trim();
+        if (autoEl) ghConfig.enabled = Boolean(autoEl.checked);
+        if (htmlEl) ghConfig.includeHtml = Boolean(htmlEl.checked);
+      }
+
+      // Salva a configuração do GitHub no armazenamento local
+      function saveGitHubConfigToStorage() {
+        safeStorage.setItem(GH_CONFIG_KEY, JSON.stringify({
+          enabled: ghConfig.enabled,
+          includeHtml: ghConfig.includeHtml,
+          owner: ghConfig.owner,
+          repo: ghConfig.repo,
+          branch: ghConfig.branch,
+          dataPath: ghConfig.dataPath,
+          token: ghConfig.token
+        }));
+      }
+
+      // Converte string UTF-8 em Base64 com segurança
+      function encodeUtf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(String(str || ''));
+        let binary = '';
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary);
+      }
+
+      // Obtém o conteúdo atual do index.html para envio automático ao repositório
+      function getCurrentIndexHtmlContent() {
+        const docClone = document.documentElement.cloneNode(true);
+        const tokenInput = docClone.querySelector('#gh-token');
+        if (tokenInput) {
+          tokenInput.removeAttribute('value');
+          tokenInput.value = '';
+        }
+        return '<!DOCTYPE html>\n' + docClone.outerHTML;
+      }
+
+      // Cria ou atualiza um arquivo no GitHub via Contents API
+      async function upsertGitHubFile(path, contentString, commitMessage) {
+        const cleanPath = String(path || '').replace(/^\/+/, '');
+        const apiBase = 'https://api.github.com/repos/' +
+          encodeURIComponent(ghConfig.owner) + '/' +
+          encodeURIComponent(ghConfig.repo) + '/contents/' +
+          cleanPath.split('/').map(encodeURIComponent).join('/');
+
+        const headers = {
+          'Authorization': 'Bearer ' + ghConfig.token,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        };
+
+        let existingSha = null;
+        try {
+          const getResp = await fetch(apiBase + '?ref=' + encodeURIComponent(ghConfig.branch), {
+            method: 'GET',
+            headers: headers,
+            cache: 'no-store'
+          });
+          if (getResp.ok) {
+            const fileMeta = await getResp.json();
+            if (fileMeta && fileMeta.sha) {
+              existingSha = fileMeta.sha;
+            }
+          }
+        } catch (e) {}
+
+        const body = {
+          message: commitMessage,
+          content: encodeUtf8ToBase64(contentString),
+          branch: ghConfig.branch || 'main'
+        };
+        if (existingSha) {
+          body.sha = existingSha;
+        }
+
+        const putResp = await fetch(apiBase, {
+          method: 'PUT',
+          headers: headers,
+          body: JSON.stringify(body)
+        });
+
+        if (!putResp.ok) {
+          let errMsg = 'HTTP ' + putResp.status;
+          try {
+            const errJson = await putResp.json();
+            if (errJson && errJson.message) errMsg = errJson.message;
+          } catch (e) {}
+          throw new Error(errMsg);
+        }
+        return putResp.json();
+      }
+
+      // Envia dados.json e opcionalmente index.html para o GitHub
+      async function pushUpdatedFilesToGitHub(isManual) {
+        if (!ghConfig.token) {
+          updateGitHubUI('Informe o GitHub Personal Access Token para enviar.', 'error');
+          if (isManual) showToast('Informe o GitHub Personal Access Token.', true);
+          return false;
+        }
+
+        isPushingToGitHub = true;
+        updateGitHubUI('Enviando alterações para ' + ghConfig.owner + '/' + ghConfig.repo + '...', 'syncing');
+
+        try {
+          const payload = buildSerializablePayload();
+          await upsertGitHubFile(
+            ghConfig.dataPath || 'dados.json',
+            JSON.stringify(payload, null, 2),
+            'chore(finflow): atualizar ' + (ghConfig.dataPath || 'dados.json') + ' em ' + new Date().toISOString()
+          );
+
+          if (ghConfig.includeHtml) {
+            await upsertGitHubFile(
+              'index.html',
+              getCurrentIndexHtmlContent(),
+              'chore(finflow): atualizar index.html em ' + new Date().toISOString()
+            );
+          }
+
+          const timeNow = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+          const msg = 'Enviado para ' + ghConfig.owner + '/' + ghConfig.repo + ' às ' + timeNow + ' (Render em atualização)';
+          updateGitHubUI(msg, 'ok');
+          if (isManual) {
+            showToast('Arquivos enviados ao GitHub! Render atualizando...');
+          }
+          return true;
+        } catch (err) {
+          updateGitHubUI('Falha ao enviar ao GitHub: ' + (err && err.message ? err.message : 'erro'), 'error');
+          if (isManual) {
+            showToast('Erro ao enviar ao GitHub: ' + (err && err.message ? err.message : 'verifique token/permissões'), true);
+          }
+          return false;
+        } finally {
+          isPushingToGitHub = false;
+        }
+      }
+
+      // Agenda envio automático após pequenas alterações sequenciais
+      function scheduleGitHubAutoPush() {
+        if (!ghConfig.enabled || !ghConfig.token) return;
+        if (autoPushTimer) {
+          clearTimeout(autoPushTimer);
+        }
+        autoPushTimer = setTimeout(function () {
+          pushUpdatedFilesToGitHub(false);
+        }, 900);
+      }
+
+      async function pushStateToRemote() {
+        if (!firestoreDb || !state.syncCode || isApplyingRemoteSnapshot) return;
+        try {
+          const payload = buildSerializablePayload();
+          state.lastUpdatedAt = payload.updatedAt;
+          lastKnownRemoteUpdatedAt = Math.max(lastKnownRemoteUpdatedAt, payload.updatedAt);
+          await setDoc(doc(firestoreDb, 'finflow_spaces', state.syncCode), payload, { merge: true });
+        } catch (e) {
+          // Ignora falha de rede silenciosa para não bloquear uso local
+        }
+      }
+
+      function attachFirestoreRealtimeListener() {
+        if (typeof unsubscribeRemote === 'function') {
+          unsubscribeRemote();
+          unsubscribeRemote = null;
+        }
+        if (!firestoreDb || !state.syncCode) return;
+
+        const docRef = doc(firestoreDb, 'finflow_spaces', state.syncCode);
+        getDoc(docRef).then(function (snap) {
+          if (snap && snap.exists()) {
+            const data = snap.data();
+            const remoteTs = Number(data && data.updatedAt) || 0;
+            if (remoteTs > lastKnownRemoteUpdatedAt) {
+              applySerializablePayload(data);
+              renderAll();
+              const timeStr = new Date(remoteTs).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+              updateSyncStatusUI('ready', 'Atualizado automaticamente às ' + timeStr);
+            }
+          }
+        }).catch(function () {});
+
+        unsubscribeRemote = onSnapshot(docRef, function (snap) {
+          if (!snap || !snap.exists() || isPushingToGitHub) return;
+          const data = snap.data();
+          const remoteTs = Number(data && data.updatedAt) || 0;
+          if (remoteTs > lastKnownRemoteUpdatedAt) {
+            applySerializablePayload(data);
+            renderAll();
+            const timeStr = new Date(remoteTs).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            updateSyncStatusUI('ready', 'Atualizado automaticamente às ' + timeStr);
+          }
+        }, function () {});
+      }
+
+      async function fetchRemoteFeed(url, showFeedback) {
+        const targetUrl = (url || remoteFeedUrl || './dados.json').trim();
+        if (!targetUrl) return;
+        updateSyncStatusUI('syncing');
+
+        try {
+          const sep = targetUrl.indexOf('?') === -1 ? '?' : '&';
+          const resp = await fetch(targetUrl + sep + '_ts=' + Date.now(), { cache: 'no-store' });
+          if (!resp.ok) {
+            throw new Error('HTTP ' + resp.status);
+          }
+          const jsonData = await resp.json();
+          const feedObj = jsonData && jsonData.data && typeof jsonData.data === 'object' ? jsonData.data : jsonData;
+          const feedTs = Number(feedObj && feedObj.updatedAt) || 0;
+
+          if (feedObj && Array.isArray(feedObj.transactions) && (feedTs >= lastKnownRemoteUpdatedAt || showFeedback)) {
+            applySerializablePayload(feedObj);
+            renderAll();
+          }
+
+          const nowStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+          updateSyncStatusUI('ready', 'Dados atualizados de ' + targetUrl + ' às ' + nowStr);
+          if (showFeedback) {
+            showToast('Dados atualizados com sucesso!');
+          }
+        } catch (err) {
+          updateSyncStatusUI('ready', 'Usando dados locais mais recentes');
+          if (showFeedback) {
+            showToast('Não foi possível ler ' + targetUrl + ' no momento.', true);
+          }
+        }
+      }
+
+      function loadInitialState() {
+        const rawSaved = safeStorage.getItem(STORAGE_KEY);
+        if (rawSaved) {
+          try {
+            const parsed = JSON.parse(rawSaved);
+            if (parsed && typeof parsed === 'object') {
+              if (Array.isArray(parsed.transactions)) state.transactions = parsed.transactions;
+              if (Array.isArray(parsed.goals)) state.goals = parsed.goals;
+              if (parsed.emergencyReserve && typeof parsed.emergencyReserve === 'object') {
+                state.emergencyReserve = {
+                  monthlyCost: Number(parsed.emergencyReserve.monthlyCost) || 0,
+                  months: parseInt(parsed.emergencyReserve.months, 10) || 6,
+                  currentSaved: Number(parsed.emergencyReserve.currentSaved) || 0
+                };
+              }
+              if (parsed.customCategories && typeof parsed.customCategories === 'object') {
+                if (Array.isArray(parsed.customCategories.expense)) {
+                  parsed.customCategories.expense.forEach(function (c) {
+                    if (!CATEGORIES.expense.some(function (existing) { return existing.id === c.id; })) {
+                      CATEGORIES.expense.push(Object.assign({}, c, { custom: true }));
+                    }
+                  });
+                }
+                if (Array.isArray(parsed.customCategories.income)) {
+                  parsed.customCategories.income.forEach(function (c) {
+                    if (!CATEGORIES.income.some(function (existing) { return existing.id === c.id; })) {
+                      CATEGORIES.income.push(Object.assign({}, c, { custom: true }));
+                    }
+                  });
+                }
+              }
+              if (parsed.updatedAt) {
+                state.lastUpdatedAt = Number(parsed.updatedAt) || 0;
+                lastKnownRemoteUpdatedAt = Math.max(lastKnownRemoteUpdatedAt, state.lastUpdatedAt);
+              }
+            }
+          } catch (e) {
+            // Mantém estado padrão seguro
+          }
+        }
+
+        const rawSyncCfg = safeStorage.getItem(SYNC_CONFIG_KEY);
+        if (rawSyncCfg) {
+          try {
+            const parsedSync = JSON.parse(rawSyncCfg);
+            if (parsedSync && typeof parsedSync === 'object') {
+              if (parsedSync.syncCode) state.syncCode = String(parsedSync.syncCode);
+              if (parsedSync.remoteFeedUrl) remoteFeedUrl = String(parsedSync.remoteFeedUrl);
+            }
+          } catch (e) {}
+        }
+
+        const urlParams = new URLSearchParams(window.location.search || '');
+        const queryFeed = urlParams.get('dados') || urlParams.get('feed');
+        if (queryFeed) {
+          remoteFeedUrl = queryFeed.trim();
+        }
         const rawGh = safeStorage.getItem(GH_CONFIG_KEY);
         if (rawGh) {
           try {
@@ -1058,27 +1624,846 @@
         );
       }
 
-      function saveState() {
-        safeStorage.setItem(STORAGE_KEY, JSON.stringify(buildSerializablePayload()));
-        if (state.syncCode) {
-          pushStateToRemote();
-        }
-        scheduleGitHubAutoPush();
-      }
-// ... existing code ... -->
-      // 13. INICIALIZAÇÃO E BINDING DE EVENTOS
-      function init() {
-        setupDynamicManifest();
-        loadState();
-        renderAll();
+      async function initCloudSync() {
+        try {
+          if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+            const fbConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+            const app = initializeApp(fbConfig);
+            firestoreAuth = getAuth(app);
+            firestoreDb = getFirestore(app);
 
-        // Conecta automaticamente ao espaço compartilhado e busca dados da URL sem exigir login
-        connectSyncSpace(state.syncCode || DEFAULT_SYNC_SPACE, false);
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+              const cred = await signInWithCustomToken(firestoreAuth, __initial_auth_token);
+              currentUser = cred.user;
+            } else {
+              const cred = await signInAnonymously(firestoreAuth);
+              currentUser = cred.user;
+            }
+
+            if (currentUser && state.syncCode) {
+              attachFirestoreRealtimeListener();
+            }
+          }
+        } catch (err) {
+          // Segue com armazenamento local + feed remoto
+        }
+      }
+
+      function triggerPWAInstall() {
+        if (!deferredInstallPrompt) {
+          showToast('Use o menu do navegador para "Adicionar à tela inicial".');
+          return;
+        }
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(function () {
+          deferredInstallPrompt = null;
+          document.getElementById('install-pwa-btn').classList.add('hidden');
+          document.getElementById('modal-install-pwa-btn').classList.add('hidden');
+        });
+      }
+
+      function exportJSONBackup() {
+        const payload = buildSerializablePayload();
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'finflow-dados-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('Arquivo JSON exportado!');
+      }
+
+      function handleImportJSONFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || ''));
+            const dataObj = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+            if (!dataObj || !Array.isArray(dataObj.transactions)) {
+              showToast('Arquivo JSON inválido para o FinFlow.', true);
+              return;
+            }
+            dataObj.updatedAt = Date.now();
+            applySerializablePayload(dataObj);
+            if (state.syncCode) pushStateToRemote();
+            scheduleGitHubAutoPush();
+            renderAll();
+            showToast('Dados importados com sucesso!');
+          } catch (err) {
+            showToast('Erro ao ler o arquivo JSON.', true);
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          const isTarget = btn.getAttribute('data-tab') === tabName;
+          if (isTarget) {
+            btn.classList.add('border-blue-600', 'text-blue-600', 'font-semibold');
+            btn.classList.remove('border-transparent', 'text-slate-500', 'font-medium');
+          } else {
+            btn.classList.remove('border-blue-600', 'text-blue-600', 'font-semibold');
+            btn.classList.add('border-transparent', 'text-slate-500', 'font-medium');
+          }
+        });
+
+        document.querySelectorAll('.tab-panel').forEach(function (panel) {
+          if (panel.id === 'tab-' + tabName) {
+            panel.classList.add('is-active');
+          } else {
+            panel.classList.remove('is-active');
+          }
+        });
+
+        if (tabName === 'reports') {
+          renderReports();
+        } else if (tabName === 'goals') {
+          renderEmergencyReserve();
+          renderGoals();
+        } else if (tabName === 'transactions') {
+          renderTransactionsTable();
+        } else if (tabName === 'categories') {
+          renderCategoriesTab();
+        }
+      }
+
+      function setTransactionTypeUI(type) {
+        const hiddenType = document.getElementById('tx-type-value');
+        const btnExpense = document.getElementById('btn-type-expense');
+        const btnIncome = document.getElementById('btn-type-income');
+        const catSelect = document.getElementById('tx-category');
+        const bucketWrapper = document.getElementById('tx-bucket-wrapper');
+
+        hiddenType.value = type;
+
+        if (type === 'expense') {
+          btnExpense.className = 'py-2 text-xs font-bold rounded-lg bg-rose-600 text-white shadow-xs transition cursor-pointer';
+          btnIncome.className = 'py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+          bucketWrapper.classList.remove('hidden');
+        } else {
+          btnIncome.className = 'py-2 text-xs font-bold rounded-lg bg-emerald-600 text-white shadow-xs transition cursor-pointer';
+          btnExpense.className = 'py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+          bucketWrapper.classList.add('hidden');
+        }
+
+        const list = CATEGORIES[type] || [];
+        catSelect.innerHTML = list.map(function (c) {
+          return '<option value="' + c.id + '">' + c.label + '</option>';
+        }).join('');
+
+        if (type === 'expense' && list.length > 0 && list[0].defaultBucket) {
+          document.getElementById('tx-bucket').value = list[0].defaultBucket;
+        }
+      }
+
+      function openTransactionModal(txId) {
+        const modal = document.getElementById('transaction-modal');
+        const titleEl = document.getElementById('tx-modal-title');
+        const errorBox = document.getElementById('tx-form-error');
+        errorBox.classList.add('hidden');
+
+        if (txId) {
+          const tx = state.transactions.find(function (t) { return t.id === txId; });
+          if (!tx) return;
+          titleEl.textContent = 'Editar Lançamento';
+          document.getElementById('tx-id').value = tx.id;
+          setTransactionTypeUI(tx.type);
+          document.getElementById('tx-description').value = tx.description;
+          document.getElementById('tx-amount').value = Number(tx.amount).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          document.getElementById('tx-date').value = tx.date;
+          document.getElementById('tx-category').value = tx.category;
+          document.getElementById('tx-bucket').value = tx.bucket || 'essential';
+          document.getElementById('tx-note').value = tx.note || '';
+        } else {
+          titleEl.textContent = 'Novo Lançamento';
+          document.getElementById('tx-id').value = '';
+          setTransactionTypeUI('expense');
+          document.getElementById('tx-description').value = '';
+          document.getElementById('tx-amount').value = '';
+          const mm = String(state.currentMonth + 1).padStart(2, '0');
+          const dayNow = new Date();
+          const dd = (dayNow.getFullYear() === state.currentYear && dayNow.getMonth() === state.currentMonth)
+            ? String(dayNow.getDate()).padStart(2, '0')
+            : '01';
+          document.getElementById('tx-date').value = state.currentYear + '-' + mm + '-' + dd;
+          document.getElementById('tx-note').value = '';
+        }
+
+        modal.classList.add('is-open');
+        setTimeout(function () {
+          document.getElementById('tx-description').focus();
+        }, 50);
+      }
+
+      function closeTransactionModal() {
+        document.getElementById('transaction-modal').classList.remove('is-open');
+      }
+
+      function openGoalModal() {
+        document.getElementById('goal-form-error').classList.add('hidden');
+        document.getElementById('goal-title').value = '';
+        document.getElementById('goal-target').value = '';
+        document.getElementById('goal-current').value = '';
+        document.getElementById('goal-deadline').value = '';
+        document.getElementById('goal-modal').classList.add('is-open');
+      }
+
+      function closeGoalModal() {
+        document.getElementById('goal-modal').classList.remove('is-open');
+      }
+
+      function openDepositModal(goalId) {
+        const goal = state.goals.find(function (g) { return g.id === goalId; });
+        if (!goal) return;
+        document.getElementById('deposit-form-error').classList.add('hidden');
+        document.getElementById('deposit-goal-id').value = goal.id;
+        document.getElementById('deposit-modal-title').textContent = 'Aporte: ' + goal.title;
+        document.getElementById('deposit-amount').value = '';
+        document.getElementById('deposit-modal').classList.add('is-open');
+      }
+
+      function closeDepositModal() {
+        document.getElementById('deposit-modal').classList.remove('is-open');
+      }
+
+      function populateCategoryFilterDropdown() {
+        const select = document.getElementById('filter-category');
+        if (!select) return;
+        const currentVal = select.value;
+        const allCats = [].concat(CATEGORIES.expense || [], CATEGORIES.income || []);
+        select.innerHTML = '<option value="all">Todas as categorias</option>' + allCats.map(function (c) {
+          return '<option value="' + c.id + '">' + c.label + '</option>';
+        }).join('');
+        if ([].slice.call(select.options).some(function (o) { return o.value === currentVal; })) {
+          select.value = currentVal;
+        }
+      }
+
+      function renderPeriodHeader() {
+        const dateObj = new Date(state.currentYear, state.currentMonth, 1);
+        const label = dateObj.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+        document.getElementById('current-period-label').textContent = label;
+        const monthTxs = getMonthTransactions(state.currentYear, state.currentMonth);
+        document.getElementById('nav-tx-badge').textContent = String(monthTxs.length);
+        const totalCats = (CATEGORIES.expense || []).length + (CATEGORIES.income || []).length;
+        const catBadge = document.getElementById('nav-cat-badge');
+        if (catBadge) catBadge.textContent = String(totalCats);
+      }
+
+      function renderDashboard() {
+        const txs = getMonthTransactions(state.currentYear, state.currentMonth);
+        let income = 0;
+        let expense = 0;
+        let incomeCount = 0;
+        let expenseCount = 0;
+        let essentialSpent = 0;
+        let lifestyleSpent = 0;
+        let savingsSpent = 0;
+        const expenseByCat = {};
+
+        txs.forEach(function (tx) {
+          const val = Number(tx.amount) || 0;
+          if (tx.type === 'income') {
+            income += val;
+            incomeCount++;
+          } else {
+            expense += val;
+            expenseCount++;
+            const bucket = tx.bucket || (getCategoryInfo('expense', tx.category).defaultBucket) || 'lifestyle';
+            if (bucket === 'essential') essentialSpent += val;
+            else if (bucket === 'savings') savingsSpent += val;
+            else lifestyleSpent += val;
+
+            const catKey = tx.category || 'other_expense';
+            expenseByCat[catKey] = (expenseByCat[catKey] || 0) + val;
+          }
+        });
+
+        const balance = income - expense;
+        const netSavings = Math.max(0, balance) + savingsSpent;
+        const savingsRate = income > 0 ? (netSavings / income) * 100 : 0;
+
+        document.getElementById('kpi-income').textContent = formatBRL(income);
+        document.getElementById('kpi-income-count').textContent = incomeCount + (incomeCount === 1 ? ' entrada registrada' : ' entradas registradas');
+        document.getElementById('kpi-expense').textContent = formatBRL(expense);
+        document.getElementById('kpi-expense-count').textContent = expenseCount + (expenseCount === 1 ? ' saída registrada' : ' saídas registradas');
+
+        const balanceEl = document.getElementById('kpi-balance');
+        balanceEl.textContent = formatBRL(balance);
+        balanceEl.className = 'text-2xl font-extrabold tracking-tight ' + (balance >= 0 ? 'text-blue-600' : 'text-rose-600');
+        document.getElementById('kpi-balance-status').textContent =
+          txs.length === 0 ? 'Aguardando lançamentos' : (balance >= 0 ? 'Superávit no período' : 'Déficit no período');
+
+        document.getElementById('kpi-savings-rate').textContent = savingsRate.toFixed(1).replace('.', ',') + '%';
+        document.getElementById('kpi-savings-bar').style.width = Math.max(0, Math.min(100, savingsRate)) + '%';
+        const badge = document.getElementById('kpi-savings-badge');
+        if (income <= 0) {
+          badge.textContent = 'Meta: 20%';
+          badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+        } else if (savingsRate >= 20) {
+          badge.textContent = 'Meta atingida';
+          badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700';
+        } else {
+          badge.textContent = 'Abaixo de 20%';
+          badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700';
+        }
+
+        const essPct = income > 0 ? (essentialSpent / income) * 100 : 0;
+        const lifePct = income > 0 ? (lifestyleSpent / income) * 100 : 0;
+        const savPct = income > 0 ? (netSavings / income) * 100 : 0;
+
+        document.getElementById('rule-essential-text').textContent = formatBRL(essentialSpent) + ' (' + Math.round(essPct) + '%)';
+        document.getElementById('rule-essential-bar').style.width = Math.min(100, essPct) + '%';
+
+        document.getElementById('rule-lifestyle-text').textContent = formatBRL(lifestyleSpent) + ' (' + Math.round(lifePct) + '%)';
+        document.getElementById('rule-lifestyle-bar').style.width = Math.min(100, lifePct) + '%';
+
+        document.getElementById('rule-savings-text').textContent = formatBRL(netSavings) + ' (' + Math.round(savPct) + '%)';
+        document.getElementById('rule-savings-bar').style.width = Math.min(100, savPct) + '%';
+
+        const insightEl = document.getElementById('budget-insight-text');
+        if (income <= 0 && expense <= 0) {
+          insightEl.textContent = 'Clique em "+ Novo Lançamento" para registrar suas receitas e despesas e acompanhar o equilíbrio financeiro.';
+        } else if (essPct > 50) {
+          insightEl.textContent = 'Atenção: suas necessidades essenciais estão em ' + Math.round(essPct) + '% da receita (acima do teto sugerido de 50%).';
+        } else if (savingsRate >= 20) {
+          insightEl.textContent = 'Excelente: sua taxa de poupança/investimento está em ' + savingsRate.toFixed(1).replace('.', ',') + '%, atingindo a meta de 20%.';
+        } else {
+          insightEl.textContent = 'Bom ritmo: mantenha o controle das despesas variáveis para ampliar sua margem de poupança mensal.';
+        }
+
+        renderDonutChart(expenseByCat, expense);
+        renderRecentTransactions(txs);
+      }
+
+      function renderDonutChart(expenseByCat, totalExpense) {
+        const wrapper = document.getElementById('dashboard-donut-wrapper');
+        const entries = Object.keys(expenseByCat).map(function (catId) {
+          const info = getCategoryInfo('expense', catId);
+          return { id: catId, label: info.label, color: info.color, value: expenseByCat[catId] };
+        }).sort(function (a, b) { return b.value - a.value; });
+
+        if (!entries.length || totalExpense <= 0) {
+          wrapper.innerHTML =
+            '<div class="text-center py-6">' +
+              '<p class="text-xs font-semibold text-slate-600">Sem despesas no período</p>' +
+              '<p class="text-[11px] text-slate-400 mt-1">Cadastre uma despesa para visualizar o gráfico</p>' +
+            '</div>';
+          return;
+        }
+
+        const radius = 54;
+        const circumference = 2 * Math.PI * radius;
+        let offsetAccum = 0;
+
+        const circlesSvg = entries.map(function (item) {
+          const frac = item.value / totalExpense;
+          const dash = frac * circumference;
+          const circle =
+            '<circle cx="70" cy="70" r="' + radius + '" fill="transparent" stroke="' + item.color + '" stroke-width="18" ' +
+            'stroke-dasharray="' + dash.toFixed(2) + ' ' + circumference.toFixed(2) + '" ' +
+            'stroke-dashoffset="' + (-offsetAccum).toFixed(2) + '" transform="rotate(-90 70 70)" />';
+          offsetAccum += dash;
+          return circle;
+        }).join('');
+
+        const legendHtml = entries.slice(0, 5).map(function (item) {
+          const pct = Math.round((item.value / totalExpense) * 100);
+          return (
+            '<div class="flex items-center justify-between text-xs gap-2">' +
+              '<span class="flex items-center gap-2 text-slate-700 truncate">' +
+                '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:' + item.color + '"></span>' +
+                '<span class="truncate">' + item.label + '</span>' +
+              '</span>' +
+              '<span class="font-bold text-slate-800 shrink-0">' + pct + '%</span>' +
+            '</div>'
+          );
+        }).join('');
+
+        wrapper.innerHTML =
+          '<div class="w-full flex flex-col sm:flex-row items-center justify-center gap-5">' +
+            '<div class="relative w-[140px] h-[140px] shrink-0">' +
+              '<svg viewBox="0 0 140 140" class="w-full h-full">' +
+                '<circle cx="70" cy="70" r="' + radius + '" fill="transparent" stroke="#f1f5f9" stroke-width="18" />' +
+                circlesSvg +
+              '</svg>' +
+              '<div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">' +
+                '<span class="text-[10px] font-bold uppercase text-slate-400">Total</span>' +
+                '<span class="text-xs font-extrabold text-slate-800 tabular-nums">' + formatBRL(totalExpense) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex-1 w-full space-y-2">' + legendHtml + '</div>' +
+          '</div>';
+      }
+
+      function renderRecentTransactions(txs) {
+        const listEl = document.getElementById('recent-transactions-list');
+        if (!txs.length) {
+          listEl.innerHTML =
+            '<div class="p-8 text-center">' +
+              '<p class="text-sm font-semibold text-slate-700">Nenhum lançamento neste mês ainda</p>' +
+              '<p class="text-xs text-slate-500 mt-1 mb-4">Comece adicionando sua primeira receita ou despesa.</p>' +
+              '<button type="button" id="dash-empty-add-btn" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition cursor-pointer">+ Novo Lançamento</button>' +
+            '</div>';
+          const btn = document.getElementById('dash-empty-add-btn');
+          if (btn) btn.addEventListener('click', function () { openTransactionModal(); });
+          return;
+        }
+
+        const sorted = txs.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).slice(0, 5);
+        listEl.innerHTML = sorted.map(function (tx) {
+          const isIncome = tx.type === 'income';
+          const cat = getCategoryInfo(tx.type, tx.category);
+          return (
+            '<div class="px-5 sm:px-6 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition">' +
+              '<div class="min-w-0">' +
+                '<p class="text-sm font-semibold text-slate-800 truncate">' + tx.description + '</p>' +
+                '<p class="text-xs text-slate-500">' + formatDateBR(tx.date) + ' • ' + cat.label + '</p>' +
+              '</div>' +
+              '<span class="text-sm font-extrabold tabular-nums shrink-0 ' + (isIncome ? 'text-emerald-600' : 'text-rose-600') + '">' +
+                (isIncome ? '+ ' : '- ') + formatBRL(tx.amount) +
+              '</span>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderTransactionsTable() {
+        populateCategoryFilterDropdown();
+        const tbody = document.getElementById('transactions-table-body');
+        const emptyState = document.getElementById('transactions-empty-state');
+
+        const search = (document.getElementById('filter-search').value || '').trim().toLowerCase();
+        const typeFilter = document.getElementById('filter-type').value;
+        const catFilter = document.getElementById('filter-category').value;
+
+        const filtered = getMonthTransactions(state.currentYear, state.currentMonth)
+          .filter(function (tx) {
+            if (typeFilter !== 'all' && tx.type !== typeFilter) return false;
+            if (catFilter !== 'all' && tx.category !== catFilter) return false;
+            if (search) {
+              const hay = ((tx.description || '') + ' ' + (tx.note || '')).toLowerCase();
+              if (hay.indexOf(search) === -1) return false;
+            }
+            return true;
+          })
+          .sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+
+        if (!filtered.length) {
+          tbody.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        tbody.innerHTML = filtered.map(function (tx) {
+          const isIncome = tx.type === 'income';
+          const cat = getCategoryInfo(tx.type, tx.category);
+          const classification = isIncome ? 'Receita' : getBucketLabel(tx.bucket || cat.defaultBucket);
+          return (
+            '<tr class="hover:bg-slate-50/80 transition">' +
+              '<td class="py-3.5 px-5 whitespace-nowrap text-xs font-medium text-slate-600">' + formatDateBR(tx.date) + '</td>' +
+              '<td class="py-3.5 px-4">' +
+                '<p class="font-semibold text-slate-800">' + tx.description + '</p>' +
+                (tx.note ? '<p class="text-xs text-slate-400">' + tx.note + '</p>' : '') +
+              '</td>' +
+              '<td class="py-3.5 px-4 whitespace-nowrap text-xs font-medium text-slate-700">' + cat.label + '</td>' +
+              '<td class="py-3.5 px-4 whitespace-nowrap text-xs text-slate-500">' + classification + '</td>' +
+              '<td class="py-3.5 px-4 whitespace-nowrap text-right font-extrabold tabular-nums ' + (isIncome ? 'text-emerald-600' : 'text-rose-600') + '">' +
+                (isIncome ? '+ ' : '- ') + formatBRL(tx.amount) +
+              '</td>' +
+              '<td class="py-3.5 px-5 whitespace-nowrap text-center">' +
+                '<div class="inline-flex items-center gap-1.5">' +
+                  '<button type="button" data-edit-tx="' + tx.id + '" class="px-2.5 py-1 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition cursor-pointer">Editar</button>' +
+                  '<button type="button" data-del-tx="' + tx.id + '" class="px-2.5 py-1 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg transition cursor-pointer">Excluir</button>' +
+                '</div>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      function exportCSV() {
+        const txs = getMonthTransactions(state.currentYear, state.currentMonth);
+        if (!txs.length) {
+          showToast('Não há lançamentos no mês para exportar.', true);
+          return;
+        }
+        const rows = [['Data', 'Tipo', 'Descricao', 'Categoria', 'Classificacao', 'Valor', 'Observacao']];
+        txs.forEach(function (tx) {
+          const cat = getCategoryInfo(tx.type, tx.category);
+          rows.push([
+            tx.date,
+            tx.type === 'income' ? 'Receita' : 'Despesa',
+            '"' + String(tx.description || '').replace(/"/g, '""') + '"',
+            '"' + String(cat.label || '').replace(/"/g, '""') + '"',
+            tx.type === 'income' ? 'Receita' : getBucketLabel(tx.bucket),
+            String(Number(tx.amount) || 0).replace('.', ','),
+            '"' + String(tx.note || '').replace(/"/g, '""') + '"'
+          ]);
+        });
+        const csvContent = '\uFEFF' + rows.map(function (r) { return r.join(';'); }).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'finflow-' + state.currentYear + '-' + String(state.currentMonth + 1).padStart(2, '0') + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Planilha CSV exportada!');
+      }
+
+      function renderEmergencyReserve() {
+        const er = state.emergencyReserve || { monthlyCost: 0, months: 6, currentSaved: 0 };
+        const costInput = document.getElementById('er-monthly-cost');
+        const monthsSelect = document.getElementById('er-months');
+        const savedInput = document.getElementById('er-current-saved');
+
+        if (document.activeElement !== costInput) {
+          costInput.value = er.monthlyCost > 0 ? Number(er.monthlyCost).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
+        }
+        monthsSelect.value = String(er.months || 6);
+        if (document.activeElement !== savedInput) {
+          savedInput.value = er.currentSaved > 0 ? Number(er.currentSaved).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
+        }
+
+        const target = (Number(er.monthlyCost) || 0) * (parseInt(er.months, 10) || 6);
+        const current = Number(er.currentSaved) || 0;
+        const pct = target > 0 ? Math.min(100, (current / target) * 100) : 0;
+        const remaining = Math.max(0, target - current);
+
+        document.getElementById('er-target-value').textContent = formatBRL(target);
+        document.getElementById('er-progress-pct').textContent = pct.toFixed(1).replace('.', ',') + '%';
+        document.getElementById('er-progress-bar').style.width = pct + '%';
+        document.getElementById('er-remaining-value').textContent = formatBRL(remaining);
+      }
+
+      function renderGoals() {
+        const grid = document.getElementById('goals-grid');
+        if (!state.goals.length) {
+          grid.innerHTML =
+            '<div class="col-span-full bg-white rounded-2xl p-8 border border-slate-200/90 text-center">' +
+              '<p class="text-sm font-bold text-slate-800">Nenhuma meta cadastrada ainda</p>' +
+              '<p class="text-xs text-slate-500 mt-1">Clique em "+ Nova Meta" para definir objetivos como viagem ou reserva.</p>' +
+            '</div>';
+          return;
+        }
+
+        grid.innerHTML = state.goals.map(function (g) {
+          const target = Number(g.target) || 1;
+          const current = Number(g.current) || 0;
+          const pct = Math.min(100, (current / target) * 100);
+          return (
+            '<div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between gap-4">' +
+              '<div>' +
+                '<div class="flex items-start justify-between gap-2">' +
+                  '<h3 class="text-base font-bold text-slate-900">' + g.title + '</h3>' +
+                  '<button type="button" data-del-goal="' + g.id + '" class="text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">Excluir</button>' +
+                '</div>' +
+                (g.deadline ? '<p class="text-xs text-slate-400 mt-0.5">Prazo: ' + formatDateBR(g.deadline) + '</p>' : '') +
+                '<div class="mt-4">' +
+                  '<div class="flex justify-between text-xs font-semibold mb-1.5">' +
+                    '<span class="text-slate-700">' + formatBRL(current) + '</span>' +
+                    '<span class="text-slate-500">de ' + formatBRL(target) + ' (' + pct.toFixed(0) + '%)</span>' +
+                  '</div>' +
+                  '<div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">' +
+                    '<div class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width:' + pct + '%"></div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" data-deposit-goal="' + g.id + '" class="w-full py-2 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition cursor-pointer">+ Registrar Aporte</button>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderBankStatement() {
+        const tbody = document.getElementById('bank-statement-body');
+        const emptyEl = document.getElementById('bank-statement-empty');
+        const counterEl = document.getElementById('stmt-row-counter');
+        const issuedEl = document.getElementById('statement-issued-at');
+        const subtitleEl = document.getElementById('statement-period-subtitle');
+
+        if (issuedEl) {
+          const nowDt = new Date();
+          issuedEl.textContent = nowDt.toLocaleDateString('pt-BR') + ' às ' + nowDt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        const periodFilter = document.getElementById('stmt-period-filter').value;
+        const typeFilter = document.getElementById('stmt-type-filter').value;
+        const searchText = (document.getElementById('stmt-search-input').value || '').trim().toLowerCase();
+        const sortOrder = document.getElementById('stmt-sort-order').value;
+
+        const allSorted = state.transactions.slice().sort(function (a, b) {
+          return String(a.date || '').localeCompare(String(b.date || ''));
+        });
+
+        let startBound = '';
+        let endBound = '';
+        let periodLabel = new Date(state.currentYear, state.currentMonth, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+        if (periodFilter === 'selected_month') {
+          const mm = String(state.currentMonth + 1).padStart(2, '0');
+          const lastDay = new Date(state.currentYear, state.currentMonth + 1, 0).getDate();
+          startBound = state.currentYear + '-' + mm + '-01';
+          endBound = state.currentYear + '-' + mm + '-' + String(lastDay).padStart(2, '0');
+        } else if (periodFilter === 'last_30') {
+          const d = new Date();
+          d.setDate(d.getDate() - 30);
+          startBound = d.toISOString().slice(0, 10);
+          periodLabel = 'Últimos 30 dias';
+        } else if (periodFilter === 'last_90') {
+          const d = new Date();
+          d.setDate(d.getDate() - 90);
+          startBound = d.toISOString().slice(0, 10);
+          periodLabel = 'Últimos 90 dias';
+        } else {
+          periodLabel = 'Todo o Período';
+        }
+
+        if (subtitleEl) {
+          subtitleEl.textContent = 'Período de referência: ' + periodLabel;
+        }
+
+        let prevBalance = 0;
+        const periodTxs = [];
+
+        allSorted.forEach(function (tx) {
+          const dStr = String(tx.date || '');
+          const signedVal = tx.type === 'income' ? (Number(tx.amount) || 0) : -(Number(tx.amount) || 0);
+          if (startBound && dStr < startBound) {
+            prevBalance += signedVal;
+          } else if (endBound && dStr > endBound) {
+            // Fora do mês selecionado
+          } else {
+            periodTxs.push(tx);
+          }
+        });
+
+        let creditsTotal = 0;
+        let debitsTotal = 0;
+        let creditsCount = 0;
+        let debitsCount = 0;
+
+        periodTxs.forEach(function (tx) {
+          const amt = Number(tx.amount) || 0;
+          if (tx.type === 'income') {
+            creditsTotal += amt;
+            creditsCount++;
+          } else {
+            debitsTotal += amt;
+            debitsCount++;
+          }
+        });
+
+        const finalBalance = prevBalance + creditsTotal - debitsTotal;
+
+        document.getElementById('stmt-prev-balance').textContent = formatBRL(prevBalance);
+        document.getElementById('stmt-total-credits').textContent = '+ ' + formatBRL(creditsTotal);
+        document.getElementById('stmt-credits-count').textContent = creditsCount + (creditsCount === 1 ? ' lançamento a crédito' : ' lançamentos a crédito');
+        document.getElementById('stmt-total-debits').textContent = '- ' + formatBRL(debitsTotal);
+        document.getElementById('stmt-debits-count').textContent = debitsCount + (debitsCount === 1 ? ' lançamento a débito' : ' lançamentos a débito');
+        document.getElementById('stmt-final-balance').textContent = formatBRL(finalBalance);
+
+        let runningBalance = prevBalance;
+        const rowsWithBalance = periodTxs.map(function (tx) {
+          const amt = Number(tx.amount) || 0;
+          runningBalance += tx.type === 'income' ? amt : -amt;
+          return { tx: tx, runningBalance: runningBalance };
+        });
+
+        const visibleRows = rowsWithBalance.filter(function (item) {
+          const tx = item.tx;
+          if (typeFilter !== 'all' && tx.type !== typeFilter) return false;
+          if (searchText) {
+            const cat = getCategoryInfo(tx.type, tx.category);
+            const hay = ((tx.description || '') + ' ' + (cat.label || '') + ' ' + (tx.note || '')).toLowerCase();
+            if (hay.indexOf(searchText) === -1) return false;
+          }
+          return true;
+        });
+
+        if (sortOrder === 'desc') {
+          visibleRows.reverse();
+        }
+
+        if (!visibleRows.length) {
+          tbody.innerHTML = '';
+          emptyEl.classList.remove('hidden');
+          if (counterEl) counterEl.textContent = '0 lançamentos listados';
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+        if (counterEl) counterEl.textContent = visibleRows.length + (visibleRows.length === 1 ? ' lançamento listado' : ' lançamentos listados');
+
+        tbody.innerHTML = visibleRows.map(function (item) {
+          const tx = item.tx;
+          const isIncome = tx.type === 'income';
+          const cat = getCategoryInfo(tx.type, tx.category);
+          return (
+            '<tr class="hover:bg-slate-50/70 transition">' +
+              '<td class="py-3 px-5 whitespace-nowrap text-xs font-medium text-slate-600">' + formatDateBR(tx.date) + '</td>' +
+              '<td class="py-3 px-4">' +
+                '<p class="font-semibold text-slate-800">' + tx.description + '</p>' +
+                '<p class="text-[11px] text-slate-400">' + cat.label + (tx.note ? ' • ' + tx.note : '') + '</p>' +
+              '</td>' +
+              '<td class="py-3 px-4 whitespace-nowrap text-xs text-slate-400">' + String(tx.id || '').slice(-6).toUpperCase() + '</td>' +
+              '<td class="py-3 px-4 whitespace-nowrap text-right font-bold tabular-nums ' + (isIncome ? 'text-emerald-600' : 'text-rose-600') + '">' +
+                (isIncome ? '+ ' : '- ') + formatBRL(tx.amount) +
+              '</td>' +
+              '<td class="py-3 px-5 whitespace-nowrap text-right font-semibold text-slate-800 tabular-nums">' + formatBRL(item.runningBalance) + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      function renderReports() {
+        renderBankStatement();
+
+        const barContainer = document.getElementById('reports-bar-chart');
+        const monthsData = [];
+        for (let i = 5; i >= 0; i--) {
+          const d = new Date(state.currentYear, state.currentMonth - i, 1);
+          const y = d.getFullYear();
+          const m = d.getMonth();
+          const mTxs = getMonthTransactions(y, m);
+          let inc = 0;
+          let exp = 0;
+          mTxs.forEach(function (tx) {
+            if (tx.type === 'income') inc += Number(tx.amount) || 0;
+            else exp += Number(tx.amount) || 0;
+          });
+          monthsData.push({
+            label: d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''),
+            income: inc,
+            expense: exp
+          });
+        }
+
+        const maxVal = Math.max.apply(null, monthsData.map(function (d) { return Math.max(d.income, d.expense, 100); }));
+        const chartHeight = 160;
+        const barsHtml = monthsData.map(function (m) {
+          const incH = Math.round((m.income / maxVal) * chartHeight);
+          const expH = Math.round((m.expense / maxVal) * chartHeight);
+          return (
+            '<div class="flex-1 min-w-[64px] flex flex-col items-center gap-2">' +
+              '<div class="w-full h-[170px] flex items-end justify-center gap-1.5 border-b border-slate-200 pb-1">' +
+                '<div title="Receitas: ' + formatBRL(m.income) + '" class="w-4 sm:w-5 rounded-t-md bg-emerald-500 transition-all" style="height:' + Math.max(2, incH) + 'px"></div>' +
+                '<div title="Despesas: ' + formatBRL(m.expense) + '" class="w-4 sm:w-5 rounded-t-md bg-rose-500 transition-all" style="height:' + Math.max(2, expH) + 'px"></div>' +
+              '</div>' +
+              '<span class="text-xs font-semibold text-slate-600 capitalize">' + m.label + '</span>' +
+            '</div>'
+          );
+        }).join('');
+
+        barContainer.innerHTML = '<div class="flex items-end justify-between gap-2 pt-2">' + barsHtml + '</div>';
+
+        const rankingEl = document.getElementById('category-ranking-list');
+        const monthExpTxs = getMonthTransactions(state.currentYear, state.currentMonth).filter(function (t) { return t.type === 'expense'; });
+        const totalExp = monthExpTxs.reduce(function (acc, t) { return acc + (Number(t.amount) || 0); }, 0);
+        const byCat = {};
+        monthExpTxs.forEach(function (t) {
+          byCat[t.category || 'other_expense'] = (byCat[t.category || 'other_expense'] || 0) + (Number(t.amount) || 0);
+        });
+
+        const ranked = Object.keys(byCat).map(function (cid) {
+          const info = getCategoryInfo('expense', cid);
+          return { label: info.label, color: info.color, val: byCat[cid] };
+        }).sort(function (a, b) { return b.val - a.val; });
+
+        if (!ranked.length || totalExp <= 0) {
+          rankingEl.innerHTML = '<p class="text-xs text-slate-400 py-6 text-center">Sem despesas registradas no mês selecionado.</p>';
+        } else {
+          rankingEl.innerHTML = ranked.map(function (item) {
+            const pct = (item.val / totalExp) * 100;
+            return (
+              '<div class="space-y-1">' +
+                '<div class="flex justify-between text-xs font-semibold">' +
+                  '<span class="text-slate-700">' + item.label + '</span>' +
+                  '<span class="text-slate-800 tabular-nums">' + formatBRL(item.val) + ' (' + pct.toFixed(0) + '%)</span>' +
+                '</div>' +
+                '<div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">' +
+                  '<div class="h-2 rounded-full" style="width:' + Math.min(100, pct) + '%;background:' + item.color + '"></div>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+      }
+
+      function renderCategoriesTab() {
+        const expList = document.getElementById('expense-categories-list');
+        const incList = document.getElementById('income-categories-list');
+        const expCats = CATEGORIES.expense || [];
+        const incCats = CATEGORIES.income || [];
+
+        document.getElementById('expense-cat-count').textContent = String(expCats.length);
+        document.getElementById('income-cat-count').textContent = String(incCats.length);
+
+        expList.innerHTML = expCats.map(function (c) {
+          return (
+            '<div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-100 bg-slate-50/60">' +
+              '<div class="flex items-center gap-2.5 min-w-0">' +
+                '<span class="w-3 h-3 rounded-full shrink-0" style="background:' + c.color + '"></span>' +
+                '<div class="min-w-0">' +
+                  '<p class="text-xs font-bold text-slate-800 truncate">' + c.label + '</p>' +
+                  '<p class="text-[10px] text-slate-500">' + getBucketLabel(c.defaultBucket) + '</p>' +
+                '</div>' +
+              '</div>' +
+              (c.custom
+                ? '<button type="button" data-del-cat="expense:' + c.id + '" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">Remover</button>'
+                : '<span class="text-[10px] text-slate-400">Padrão</span>') +
+            '</div>'
+          );
+        }).join('');
+
+        incList.innerHTML = incCats.map(function (c) {
+          return (
+            '<div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-100 bg-slate-50/60">' +
+              '<div class="flex items-center gap-2.5 min-w-0">' +
+                '<span class="w-3 h-3 rounded-full shrink-0" style="background:' + c.color + '"></span>' +
+                '<p class="text-xs font-bold text-slate-800 truncate">' + c.label + '</p>' +
+              '</div>' +
+              (c.custom
+                ? '<button type="button" data-del-cat="income:' + c.id + '" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">Remover</button>'
+                : '<span class="text-[10px] text-slate-400">Padrão</span>') +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderAll() {
+        renderPeriodHeader();
+        renderDashboard();
+        if (state.activeTab === 'transactions') renderTransactionsTable();
+        if (state.activeTab === 'goals') {
+          renderEmergencyReserve();
+          renderGoals();
+        }
+        if (state.activeTab === 'reports') renderReports();
+        if (state.activeTab === 'categories') renderCategoriesTab();
+      }
+
+      function init() {
+        loadInitialState();
+        initCloudSync();
+        renderAll();
 
         const feedInputEl = document.getElementById('remote-feed-url');
         if (feedInputEl) {
           feedInputEl.value = remoteFeedUrl;
         }
+
+        // Busca automaticamente os dados atualizados ao abrir pela URL
         fetchRemoteFeed(remoteFeedUrl, false);
 
         // Atualiza automaticamente ao voltar para a aba/app e periodicamente em segundo plano
