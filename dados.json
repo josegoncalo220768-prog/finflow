@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1796396920656,
+  "updatedAt": 1796399250179,
   "transactions": [
     {
       "id": "tx-1796393624743-hn0i",
@@ -24,7 +24,7 @@
     {
       "id": "tx-1796396015952-4dl5",
       "type": "income",
-      "description": "Salário",
+      "description": "Lucro",
       "amount": 2000,
       "date": "2026-12-23",
       "category": "salary",
