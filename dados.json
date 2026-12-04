@@ -1,89 +1,13 @@
 {
-  "updatedAt": 1796407731117,
-  "transactions": [
-    {
-      "id": "tx-1796393624743-hn0i",
-      "type": "income",
-      "description": "Salário",
-      "amount": 3500,
-      "date": "2026-12-03",
-      "category": "pro_labore_mx92b0zi",
-      "bucket": "essential",
-      "note": ""
-    },
-    {
-      "id": "tx-1796393647013-o25a",
-      "type": "income",
-      "description": "Salário",
-      "amount": 10000,
-      "date": "2026-12-15",
-      "category": "salary",
-      "bucket": "essential",
-      "note": ""
-    },
-    {
-      "id": "tx-1796396015952-4dl5",
-      "type": "income",
-      "description": "Salário",
-      "amount": 2000,
-      "date": "2026-12-23",
-      "category": "lucro_mx92bwed",
-      "bucket": "essential",
-      "note": ""
-    },
-    {
-      "id": "tx-1796407730504-mqi7",
-      "type": "expense",
-      "description": "Cartão de Crédito",
-      "amount": 4500,
-      "date": "2026-12-20",
-      "category": "shopping",
-      "bucket": "lifestyle",
-      "note": ""
-    }
-  ],
-  "goals": [],
-  "emergencyReserve": {
-    "monthlyCost": 0,
-    "months": 6,
-    "currentSaved": 0
+  "format": "finflow-enc",
+  "v": 1,
+  "updatedAt": 1796409716903,
+  "kdf": {
+    "name": "PBKDF2",
+    "hash": "SHA-256",
+    "iter": 250000,
+    "salt": "KK4A0Cw1GzDZiYc/8/h6qw=="
   },
-  "customCategories": {
-    "expense": [
-      {
-        "id": "condominio_mx91msmc",
-        "label": "Condomínio",
-        "color": "#0ea5e9",
-        "custom": true,
-        "defaultBucket": "essential"
-      },
-      {
-        "id": "telefonia_internet_mx91o1cx",
-        "label": "Telefonia & Internet",
-        "color": "#0ea5e9",
-        "custom": true,
-        "defaultBucket": "essential"
-      }
-    ],
-    "income": [
-      {
-        "id": "pro_labore_mx92b0zi",
-        "label": "Pró-Labore",
-        "color": "#0ea5e9",
-        "custom": true
-      },
-      {
-        "id": "lucro_mx92bwed",
-        "label": "Lucro",
-        "color": "#0ea5e9",
-        "custom": true
-      },
-      {
-        "id": "beneficio_inss_mx92cwkr",
-        "label": "Benefício INSS",
-        "color": "#0ea5e9",
-        "custom": true
-      }
-    ]
-  }
+  "iv": "Xi/svGiiSlyAob2J",
+  "data": "pjhC+BvrtAvYNPuPPStXzicy7RfD1itgpUpFzoYItQMcX8LjmgLBDBrGXxLhCLppqWpjF2d7LFJIteSHj12Qdbear+1PNJpgFFN3kJ10kQdLEIGW+ju9DAtHskE4U5cH8grlwwOwvkCaZTPoWsjcFAet0CFupsgqy/B001h/LxO/st/2/VhYOje9EITpBqkp5b4nQl57I3QUW1MjAdbalMKBnOJsgtlgDh/Fk3xoSj861His2hKY+J2PKGseXFymuD5rmt/X5jGTHtLJ66uJgnN0FiWPm7QfEb4szC8A+z6uk0ZNAMij52CUrq/BHEshnnuutvxPkIwNPKcOQAEB4u93YQUgimy3QVnmbLEIMigxa2FkIWrVtYeQwIJSGJXRexTr6bl80TDUxanit7Kj4nf1nHIzkSpQZ6YI4CAbJsL+TCM03ieQLIhlG7yzfRQ0DP/6Q8dD1j52u8by4o/d4ANdXKQ2tl7FPi7+z6S33lpMhHe8B3ghWA8q9KHY8tP7h94tpLapoTnenkoT+5EuSb0WoIVXbAH5XNV+i1/WeTHyi3UqmiI9gWVW6KxQz+4NmnywUe3u6ePYbG/uVT/tT57jhMp14vYjajC9SKnOZ3zvCVhVVwvSsdl6C6Jr3bVFkwYCZsnnYFLwOHjy3nGDV+ULrw6hqQcSr8Q4K0PrIORJIZjFEFmu0qZxvtNNtF+8N325O7vinfQuIodzGEbbvPOgy2GSmlPz0HyhJ4xrtdyx3qbszpA6/aFgrBMCS2UqhhHZaPJphJ/J/b9L8OPtSJG7fGoJ3W2uPKgYL8sDBe6dV12fRMIzcUHJGBq4G8BLIO1NyNJ+w+wWE9rxDZ3QvemrV1d/G6YoM6IwqzNlLlD19xD6kreXSH0xFO10OFBZ/+X0ehK1511+82LNp2Axr1NZXY0gdV8a/cDoUiDqqOZI+vmv96Qi46ZowvuAwIEIWq2PhTlkPMThXyVlnZg9U/THv17jpRgEHP4KTI4yLQ+HDSWyk96dCONtgkr/g9HgtCYYw4MA/EKh7c7nGFM9L0wplXnb2JNMV4GNhLG+CJZxMYeLSQPn++8C4H+v6TwhMUZK9TAQgebY8WTzMv6viAV/5jW2H4d0NMLclLVh9fxTfD4PWD9xZu6ct7JE/k6Hoyi68g+iQtkwu+HQjfUkW/mHfVPyp0x52+E8eKLKBvZQX9jCSiRZBOtcMOnSdiT4HvQsVbhZbLi1ombTS+JBSAMAagp8iF3wHzgVh/R/fL07UQHGL1aebMP9Bl3GgbMDwWUPXSUYs6v1jZC3LPxFyNk3yCxGNBItpdfS9dO5UfLO6gM+Iws1G2/tpo0z0FAIZd8FFKrHU+6sbjqsgB8BiiTvagvQ4clJLpIhOR3jNA24gKgC39ZFbQdONZjMvUbdo6saBPXY5Uc7wtsKHA6Q/qhj3PmWwkvpHM2jQC80c0o2xPUfxojt0XV/oNCWLVH1Sp9iwwMnW9rusMPRYgDGEAJkC/PEvJ46hdsfhENOyje+6NKzfBG4nND9zV5cEHiEYIaDLNXEDNH5dRmDlEVg8oJRaTeznjqUyF6iTeq92G1gt1GmZ+yVV4QhGtI2oolbVp/wkWttWZxCaqMv9MvtX85RMz089auzmvy+yyHDwxUuozLeZ/3rLFrYGHBkpa+t3mPzmqvN0rvGqXaXwC4qXM1icU1AchoobQr2k4cWdEu7sURtta4+Rqtc/7B8haH8L43w+dtrXYTp2d5OShfi1LpW7hdqNruGWDnPzGn4qedN"
 }
