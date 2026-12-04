@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1796389451142,
+  "updatedAt": 1796389543028,
   "transactions": [
     {
       "id": "tx-1796349009637-nbcf",
@@ -66,6 +66,16 @@
       "type": "income",
       "description": "Aplicação",
       "amount": 10000,
+      "date": "2026-12-04",
+      "category": "dividends",
+      "bucket": "essential",
+      "note": ""
+    },
+    {
+      "id": "tx-1796389542118-2xbo",
+      "type": "income",
+      "description": "Juros",
+      "amount": 1000,
       "date": "2026-12-04",
       "category": "dividends",
       "bucket": "essential",
