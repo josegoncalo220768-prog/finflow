@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1796392366529,
+  "updatedAt": 1796392424518,
   "transactions": [
     {
       "id": "tx-1796349009637-nbcf",
@@ -113,6 +113,13 @@
       {
         "id": "condominio_mx91msmc",
         "label": "Condomínio",
+        "color": "#0ea5e9",
+        "custom": true,
+        "defaultBucket": "essential"
+      },
+      {
+        "id": "telefonia_internet_mx91o1cx",
+        "label": "Telefonia & Internet",
         "color": "#0ea5e9",
         "custom": true,
         "defaultBucket": "essential"
