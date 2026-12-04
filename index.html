@@ -42,6 +42,23 @@
     .tab-panel {
       display: none;
     }
+    .auth-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: linear-gradient(160deg, #0f172a 0%, #1e3a8a 100%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+    .auth-screen.is-open {
+      display: flex !important;
+    }
+    body.auth-locked {
+      overflow: hidden;
+    }
     .tab-panel.is-active {
       display: block !important;
     }
@@ -62,6 +79,7 @@
       }
       header,
       footer,
+      #auth-screen,
       #toast-container,
       #reports-charts-grid,
       .no-print {
@@ -89,7 +107,52 @@
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
 
   <!-- Notificações Flutuantes (Toast) -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== TELA DE LOGIN / SENHA ==================== -->
+  <div id="auth-screen" class="auth-screen is-open" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 pt-6 pb-4 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center text-white shadow-sm mx-auto mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path stroke-linecap="round" d="M8 10V7a4 4 0 018 0v3"/></svg>
+        </div>
+        <p class="text-sm font-extrabold tracking-tight text-slate-900">Gon$<span class="text-blue-600">Eleni</span></p>
+        <h1 id="auth-title" class="text-lg font-bold text-slate-900 mt-2">Carregando...</h1>
+        <p id="auth-subtitle" class="text-xs text-slate-500 mt-1">Verificando seus dados</p>
+      </div>
+
+      <form id="auth-form" novalidate class="px-6 pb-6 space-y-3">
+        <div id="auth-message" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+
+        <div id="auth-current-group" class="hidden">
+          <label for="auth-current" class="block text-xs font-semibold text-slate-700 mb-1">Senha atual</label>
+          <input type="password" id="auth-current" autocomplete="current-password" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div id="auth-password-group" class="hidden">
+          <label for="auth-password" id="auth-password-label" class="block text-xs font-semibold text-slate-700 mb-1">Senha</label>
+          <input type="password" id="auth-password" autocomplete="current-password" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div id="auth-confirm-group" class="hidden">
+          <label for="auth-confirm" class="block text-xs font-semibold text-slate-700 mb-1">Confirmar senha</label>
+          <input type="password" id="auth-confirm" autocomplete="new-password" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <label id="auth-remember-group" class="hidden inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+          <input type="checkbox" id="auth-remember" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+          <span>Manter conectado neste aparelho</span>
+        </label>
+
+        <div id="auth-actions" class="hidden pt-1 space-y-2">
+          <button type="submit" id="auth-submit-btn" class="w-full px-4 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition cursor-pointer">Entrar</button>
+          <button type="button" id="auth-cancel-btn" class="hidden w-full px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">Agora não</button>
+        </div>
+
+        <p id="auth-help" class="hidden text-[11px] text-slate-500 leading-relaxed pt-1"></p>
+      </form>
+    </div>
+  </div>
 
   <!-- Cabeçalho Superior -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
@@ -114,6 +177,11 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
           </svg>
           <span class="hidden md:inline">Instalar App</span>
+        </button>
+
+        <button type="button" id="header-lock-btn" title="Bloquear (sair)" class="hidden inline-flex items-center gap-1.5 bg-slate-100 hover:bg-white border border-slate-200 text-slate-700 text-xs font-semibold px-3 py-2.5 rounded-xl transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path stroke-linecap="round" d="M8 10V7a4 4 0 018 0v3"/></svg>
+          <span class="hidden md:inline">Sair</span>
         </button>
 
         <button type="button" id="open-sync-modal-btn" title="Sincronização, GitHub e backup" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-white border border-slate-200 text-slate-800 text-xs font-semibold px-3 py-2.5 rounded-xl select-none transition cursor-pointer">
@@ -808,6 +876,20 @@
           </ul>
         </div>
 
+        <!-- Senha de Acesso -->
+        <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-amber-950">Senha de Acesso &amp; Criptografia</span>
+            <span id="sec-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">Sem senha</span>
+          </div>
+          <p id="sec-status-text" class="text-xs text-slate-600 leading-relaxed"></p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="sec-create-btn" class="px-3.5 py-2 text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white rounded-xl transition cursor-pointer">Criar senha</button>
+            <button type="button" id="sec-change-btn" class="hidden px-3.5 py-2 text-xs font-semibold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-xl transition cursor-pointer">Alterar senha</button>
+            <button type="button" id="sec-lock-btn" class="hidden px-3.5 py-2 text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white rounded-xl transition cursor-pointer">Bloquear agora</button>
+          </div>
+        </div>
+
         <!-- Backup / Transferência Manual via JSON -->
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
           <span class="block text-xs font-bold text-slate-800">4. Exportar ou Importar Dados (Arquivo JSON)</span>
@@ -1171,9 +1253,9 @@
       }
 
       // Monta o objeto serializável com dados, categorias customizadas e timestamp
-      function buildSerializablePayload() {
+      function buildSerializablePayload(fixedTs) {
         return {
-          updatedAt: Date.now(),
+          updatedAt: fixedTs || Date.now(),
           transactions: state.transactions,
           goals: state.goals,
           emergencyReserve: state.emergencyReserve,
@@ -1184,30 +1266,465 @@
         };
       }
 
+      // ==================== SEGURANÇA: SENHA + CRIPTOGRAFIA (AES-GCM 256 / PBKDF2) ====================
+      // Com senha ativa, dados.json e o armazenamento local guardam apenas o conteúdo criptografado.
+      const AUTH_KEY = 'finflow_auth_v1';          // chave lembrada (local ou sessão)
+      const LOCK_FLAG_KEY = 'finflow_lock_enabled'; // este aparelho já viu dados protegidos
+      const SKIP_SETUP_KEY = 'finflow_skip_pwd_setup';
+      const PBKDF2_ITER = 250000;
+      let cryptoKey = null;
+      let cryptoSalt = null;
+      let cryptoIter = PBKDF2_ITER;
+      let isUnlocked = false;
+      let lockEnabled = false;
+      let pendingEnvelope = null;
+      let persistChain = Promise.resolve();
+
+      function bytesToB64(bytes) {
+        let bin = '';
+        const arr = new Uint8Array(bytes);
+        for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+        return btoa(bin);
+      }
+      function b64ToBytes(b64) {
+        const bin = atob(String(b64 || ''));
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+      function isEnvelope(obj) {
+        return !!(obj && typeof obj === 'object' && obj.format === 'finflow-enc' && obj.data && obj.iv && obj.kdf);
+      }
+      async function deriveKey(password, saltBytes, iterations) {
+        const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: saltBytes, iterations: iterations, hash: 'SHA-256' },
+          base,
+          { name: 'AES-GCM', length: 256 },
+          true,
+          ['encrypt', 'decrypt']
+        );
+      }
+      async function encryptPayload(payload) {
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const plain = new TextEncoder().encode(JSON.stringify(payload));
+        const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, cryptoKey, plain);
+        return {
+          format: 'finflow-enc',
+          v: 1,
+          updatedAt: payload.updatedAt,
+          kdf: { name: 'PBKDF2', hash: 'SHA-256', iter: cryptoIter, salt: bytesToB64(cryptoSalt) },
+          iv: bytesToB64(iv),
+          data: bytesToB64(cipher)
+        };
+      }
+      async function decryptEnvelope(env, key) {
+        const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(env.iv) }, key, b64ToBytes(env.data));
+        const payload = JSON.parse(new TextDecoder().decode(plain));
+        if (!payload.updatedAt) payload.updatedAt = env.updatedAt;
+        return payload;
+      }
+      function sameSalt(env) {
+        return cryptoSalt && env && env.kdf && env.kdf.salt === bytesToB64(cryptoSalt);
+      }
+      function markLockEnabled() {
+        lockEnabled = true;
+        safeStorage.setItem(LOCK_FLAG_KEY, '1');
+      }
+      function readRememberedAuth() {
+        let raw = null;
+        try { raw = window.sessionStorage.getItem(AUTH_KEY); } catch (e) {}
+        if (!raw) raw = safeStorage.getItem(AUTH_KEY);
+        try { return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+      }
+      async function rememberAuth(persistent) {
+        const rawKey = await crypto.subtle.exportKey('raw', cryptoKey);
+        const record = JSON.stringify({ k: bytesToB64(rawKey), salt: bytesToB64(cryptoSalt), iter: cryptoIter });
+        forgetRememberedAuth();
+        if (persistent) {
+          safeStorage.setItem(AUTH_KEY, record);
+        } else {
+          try { window.sessionStorage.setItem(AUTH_KEY, record); } catch (e) {}
+        }
+      }
+      function forgetRememberedAuth() {
+        try { window.sessionStorage.removeItem(AUTH_KEY); } catch (e) {}
+        try { if (window.localStorage) window.localStorage.removeItem(AUTH_KEY); } catch (e) {}
+        delete memoryStorage[AUTH_KEY];
+      }
+      async function restoreRememberedKey() {
+        const rec = readRememberedAuth();
+        if (!rec || !rec.k || !rec.salt) return false;
+        try {
+          cryptoKey = await crypto.subtle.importKey('raw', b64ToBytes(rec.k), { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
+          cryptoSalt = b64ToBytes(rec.salt);
+          cryptoIter = Number(rec.iter) || PBKDF2_ITER;
+          return true;
+        } catch (e) {
+          forgetRememberedAuth();
+          return false;
+        }
+      }
+
+      // Objeto que vai para o armazenamento local e para o GitHub (criptografado se houver senha)
+      async function buildStoredObject() {
+        const payload = buildSerializablePayload(state.lastUpdatedAt || Date.now());
+        if (cryptoKey && cryptoSalt) return encryptPayload(payload);
+        return payload;
+      }
+
+      function persistLocal() {
+        persistChain = persistChain.then(async function () {
+          if (lockEnabled && !isUnlocked) return; // nunca grava dados abertos por cima de dados protegidos
+          const stored = await buildStoredObject();
+          safeStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+          return stored;
+        }).catch(function () {
+          showToast('Não foi possível salvar os dados localmente.', true);
+        });
+        return persistChain;
+      }
+
       // Salva o estado local e dispara sincronização automática quando aplicável
       function saveState() {
-        try {
-          const payload = buildSerializablePayload();
-          state.lastUpdatedAt = payload.updatedAt;
-          lastKnownRemoteUpdatedAt = Math.max(lastKnownRemoteUpdatedAt, payload.updatedAt);
-          const serialized = JSON.stringify(payload);
-          safeStorage.setItem(STORAGE_KEY, serialized);
+        if (lockEnabled && !isUnlocked) return;
+        const ts = Date.now();
+        state.lastUpdatedAt = ts;
+        lastKnownRemoteUpdatedAt = Math.max(lastKnownRemoteUpdatedAt, ts);
+        persistLocal().then(function (stored) {
+          if (!stored) return;
+          if (syncChannel) {
+            try { syncChannel.postMessage({ type: 'state_updated', payload: stored }); } catch (e) {}
+          }
+          if (state.syncCode) pushStateToRemote(stored);
+          if (ghConfig.enabled && ghConfig.token) scheduleGitHubAutoPush();
+        });
+      }
 
-          if (!isApplyingRemoteSnapshot && syncChannel) {
+      // Recebe dados de qualquer origem (dados.json, outra aba, Firebase) e aplica se forem mais novos
+      async function ingestIncoming(obj) {
+        if (!obj || typeof obj !== 'object') return false;
+        if (isEnvelope(obj)) {
+          markLockEnabled();
+          const ts = Number(obj.updatedAt) || 0;
+          if (!pendingEnvelope || ts >= (Number(pendingEnvelope.updatedAt) || 0)) pendingEnvelope = obj;
+          if (!cryptoKey) {
+            if (authBooted) showAuthScreen('login');
+            return false;
+          }
+          if (isUnlocked && ts <= lastKnownRemoteUpdatedAt) return false;
+          try {
+            const payload = await decryptEnvelope(obj, cryptoKey);
+            if (!sameSalt(obj)) {
+              cryptoSalt = b64ToBytes(obj.kdf.salt);
+              cryptoIter = Number(obj.kdf.iter) || PBKDF2_ITER;
+            }
+            isUnlocked = true;
+            applySerializablePayload(payload);
+            renderAll();
+            return true;
+          } catch (e) {
+            lockApp('A senha foi alterada em outro aparelho. Entre com a nova senha.');
+            return false;
+          }
+        }
+        if (lockEnabled && !isUnlocked) return false; // ignora dados abertos enquanto bloqueado
+        const payload = extractPayloadFromExternalJson(obj);
+        if (!payload) return false;
+        const pts = Number(payload.updatedAt) || 0;
+        if (pts <= lastKnownRemoteUpdatedAt) return false;
+        applySerializablePayload(payload);
+        renderAll();
+        return true;
+      }
+
+      // ==================== TELA DE LOGIN ====================
+      let authBooted = false;
+      let authMode = 'loading';
+
+      function setAuthMessage(text, isInfo) {
+        const box = document.getElementById('auth-message');
+        if (!box) return;
+        if (!text) { box.classList.add('hidden'); box.textContent = ''; return; }
+        box.textContent = text;
+        box.className = 'p-3 rounded-xl text-xs font-semibold border ' +
+          (isInfo ? 'bg-blue-50 border-blue-200 text-blue-800' : 'bg-rose-50 border-rose-200 text-rose-700');
+      }
+
+      function showAuthScreen(mode, message) {
+        authMode = mode;
+        const scr = document.getElementById('auth-screen');
+        if (!scr) return;
+        const show = function (id, visible) {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('hidden', !visible);
+        };
+        const title = document.getElementById('auth-title');
+        const subtitle = document.getElementById('auth-subtitle');
+        const help = document.getElementById('auth-help');
+        const submitBtn = document.getElementById('auth-submit-btn');
+        const cancelBtn = document.getElementById('auth-cancel-btn');
+        const pwdLabel = document.getElementById('auth-password-label');
+        const pwdInput = document.getElementById('auth-password');
+
+        ['auth-current', 'auth-password', 'auth-confirm'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+        setAuthMessage(message || '', false);
+
+        const isLoading = mode === 'loading';
+        show('auth-current-group', mode === 'change');
+        show('auth-password-group', !isLoading);
+        show('auth-confirm-group', mode === 'setup' || mode === 'change');
+        show('auth-remember-group', !isLoading);
+        show('auth-actions', !isLoading);
+        show('auth-help', !isLoading);
+        cancelBtn.classList.toggle('hidden', !(mode === 'setup' || mode === 'change'));
+
+        if (mode === 'loading') {
+          title.textContent = 'Carregando...';
+          subtitle.textContent = 'Verificando seus dados';
+        } else if (mode === 'login') {
+          title.textContent = 'Entrar';
+          subtitle.textContent = 'Digite sua senha para acessar seus dados';
+          pwdLabel.textContent = 'Senha';
+          pwdInput.setAttribute('autocomplete', 'current-password');
+          submitBtn.textContent = 'Entrar';
+          help.textContent = 'Esqueceu a senha? Os dados são criptografados com ela e não podem ser recuperados sem ela. Se tiver um backup (.json), importe-o depois de criar uma nova senha em outro aparelho.';
+        } else if (mode === 'setup') {
+          title.textContent = 'Criar senha de acesso';
+          subtitle.textContent = 'Protege seus lançamentos neste e em todos os aparelhos';
+          pwdLabel.textContent = 'Nova senha (mínimo 6 caracteres)';
+          pwdInput.setAttribute('autocomplete', 'new-password');
+          submitBtn.textContent = 'Criar senha';
+          cancelBtn.textContent = 'Agora não';
+          help.textContent = 'Os dados passam a ser gravados criptografados (AES-256) no aparelho e no dados.json do GitHub. Guarde bem a senha: sem ela não há como recuperar os dados.';
+        } else if (mode === 'change') {
+          title.textContent = 'Alterar senha';
+          subtitle.textContent = 'Os dados serão criptografados novamente com a nova senha';
+          pwdLabel.textContent = 'Nova senha (mínimo 6 caracteres)';
+          pwdInput.setAttribute('autocomplete', 'new-password');
+          submitBtn.textContent = 'Alterar senha';
+          cancelBtn.textContent = 'Cancelar';
+          help.textContent = 'Os outros aparelhos vão pedir a nova senha na próxima atualização.';
+        }
+
+        scr.classList.add('is-open');
+        document.body.classList.add('auth-locked');
+        if (!isLoading) {
+          setTimeout(function () {
+            const first = document.getElementById(mode === 'change' ? 'auth-current' : 'auth-password');
+            if (first) first.focus();
+          }, 50);
+        }
+      }
+
+      function hideAuthScreen() {
+        const scr = document.getElementById('auth-screen');
+        if (scr) scr.classList.remove('is-open');
+        document.body.classList.remove('auth-locked');
+        authMode = 'none';
+        updateSecurityUI();
+      }
+
+      function lockApp(message) {
+        cryptoKey = null;
+        cryptoSalt = null;
+        isUnlocked = false;
+        forgetRememberedAuth();
+        updateSecurityUI();
+        showAuthScreen('login', message);
+      }
+
+      function lockNow() {
+        forgetRememberedAuth();
+        location.reload();
+      }
+
+      function updateSecurityUI() {
+        const headerLock = document.getElementById('header-lock-btn');
+        if (headerLock) headerLock.classList.toggle('hidden', !(lockEnabled && isUnlocked));
+        const badge = document.getElementById('sec-badge');
+        const text = document.getElementById('sec-status-text');
+        const createBtn = document.getElementById('sec-create-btn');
+        const changeBtn = document.getElementById('sec-change-btn');
+        const lockBtn = document.getElementById('sec-lock-btn');
+        if (!badge) return;
+        if (lockEnabled) {
+          badge.textContent = 'Protegido';
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          text.textContent = 'Os dados estão criptografados com a sua senha no aparelho e no dados.json enviado ao GitHub.';
+        } else {
+          badge.textContent = 'Sem senha';
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
+          text.textContent = 'Qualquer pessoa com o link do site (ou do repositório) pode ver seus lançamentos. Crie uma senha para criptografar os dados.';
+        }
+        createBtn.classList.toggle('hidden', lockEnabled);
+        changeBtn.classList.toggle('hidden', !lockEnabled);
+        lockBtn.classList.toggle('hidden', !lockEnabled);
+      }
+
+      function decideAuthScreen() {
+        if (isUnlocked) { hideAuthScreen(); return; }
+        if (lockEnabled) {
+          showAuthScreen('login', pendingEnvelope ? '' : 'Não foi possível carregar os dados protegidos. Verifique a conexão e tente entrar novamente.');
+          return;
+        }
+        if (safeStorage.getItem(SKIP_SETUP_KEY) === '1') { hideAuthScreen(); return; }
+        showAuthScreen('setup');
+      }
+
+      async function bootAuth() {
+        if (!window.crypto || !window.crypto.subtle) {
+          // Sem criptografia disponível (ex.: página aberta sem HTTPS)
+          await fetchRemoteFeed(remoteFeedUrl, false);
+          authBooted = true;
+          if (lockEnabled) {
+            showAuthScreen('login', 'Este navegador não permite abrir os dados protegidos. Abra o site pelo endereço https://.');
+          } else {
+            hideAuthScreen();
+          }
+          return;
+        }
+        if (await restoreRememberedKey()) {
+          if (pendingEnvelope) {
             try {
-              syncChannel.postMessage({ type: 'state_updated', payload: payload });
-            } catch (e) {}
+              const payload = await decryptEnvelope(pendingEnvelope, cryptoKey);
+              if (!sameSalt(pendingEnvelope)) {
+                cryptoSalt = b64ToBytes(pendingEnvelope.kdf.salt);
+                cryptoIter = Number(pendingEnvelope.kdf.iter) || PBKDF2_ITER;
+              }
+              isUnlocked = true;
+              lastKnownRemoteUpdatedAt = 0;
+              applySerializablePayload(payload);
+              renderAll();
+            } catch (e) {
+              cryptoKey = null;
+              cryptoSalt = null;
+              forgetRememberedAuth();
+            }
           }
+        }
+        await fetchRemoteFeed(remoteFeedUrl, false);
+        if (cryptoKey && !lockEnabled) {
+          cryptoKey = null;
+          cryptoSalt = null;
+          forgetRememberedAuth();
+        }
+        authBooted = true;
+        decideAuthScreen();
+      }
 
-          if (!isApplyingRemoteSnapshot && state.syncCode) {
-            pushStateToRemote();
-          }
-          if (!isApplyingRemoteSnapshot && ghConfig.enabled && ghConfig.token) {
-            scheduleGitHubAutoPush();
+      async function keysEqual(a, b) {
+        const ra = new Uint8Array(await crypto.subtle.exportKey('raw', a));
+        const rb = new Uint8Array(await crypto.subtle.exportKey('raw', b));
+        if (ra.length !== rb.length) return false;
+        let diff = 0;
+        for (let i = 0; i < ra.length; i++) diff |= ra[i] ^ rb[i];
+        return diff === 0;
+      }
+
+      async function handleAuthSubmit(e) {
+        e.preventDefault();
+        if (authMode === 'loading' || authMode === 'none') return;
+        const pwd = document.getElementById('auth-password').value;
+        const confirmPwd = document.getElementById('auth-confirm').value;
+        const remember = document.getElementById('auth-remember').checked;
+        const submitBtn = document.getElementById('auth-submit-btn');
+        const originalLabel = submitBtn.textContent;
+        setAuthMessage('');
+
+        if (authMode !== 'login') {
+          if (pwd.length < 6) { setAuthMessage('A senha precisa ter pelo menos 6 caracteres.'); return; }
+          if (pwd !== confirmPwd) { setAuthMessage('A confirmação não confere com a senha.'); return; }
+        } else if (!pwd) {
+          setAuthMessage('Digite a senha.');
+          return;
+        }
+
+        submitBtn.textContent = 'Aguarde...';
+        try {
+          if (authMode === 'login') {
+            if (!pendingEnvelope) await fetchRemoteFeed(remoteFeedUrl, false);
+            if (!pendingEnvelope) {
+              setAuthMessage('Dados protegidos não encontrados. Verifique a conexão e tente novamente.');
+              return;
+            }
+            const env = pendingEnvelope;
+            const salt = b64ToBytes(env.kdf.salt);
+            const iter = Number(env.kdf.iter) || PBKDF2_ITER;
+            const key = await deriveKey(pwd, salt, iter);
+            let payload;
+            try {
+              payload = await decryptEnvelope(env, key);
+            } catch (err) {
+              setAuthMessage('Senha incorreta.');
+              document.getElementById('auth-password').select();
+              return;
+            }
+            cryptoKey = key;
+            cryptoSalt = salt;
+            cryptoIter = iter;
+            isUnlocked = true;
+            lastKnownRemoteUpdatedAt = 0;
+            applySerializablePayload(payload);
+            await rememberAuth(remember);
+            renderAll();
+            hideAuthScreen();
+            showToast('Bem-vindo!');
+          } else if (authMode === 'setup') {
+            cryptoSalt = crypto.getRandomValues(new Uint8Array(16));
+            cryptoIter = PBKDF2_ITER;
+            cryptoKey = await deriveKey(pwd, cryptoSalt, cryptoIter);
+            markLockEnabled();
+            isUnlocked = true;
+            await rememberAuth(remember);
+            saveState();
+            hideAuthScreen();
+            showToast(ghConfig.token
+              ? 'Senha criada! Enviando dados protegidos ao GitHub...'
+              : 'Senha criada! Informe o token do GitHub nas configurações para proteger também o dados.json do site.');
+          } else if (authMode === 'change') {
+            const current = document.getElementById('auth-current').value;
+            const currentKey = await deriveKey(current, cryptoSalt, cryptoIter);
+            if (!(await keysEqual(currentKey, cryptoKey))) {
+              setAuthMessage('A senha atual está incorreta.');
+              return;
+            }
+            cryptoSalt = crypto.getRandomValues(new Uint8Array(16));
+            cryptoIter = PBKDF2_ITER;
+            cryptoKey = await deriveKey(pwd, cryptoSalt, cryptoIter);
+            await rememberAuth(remember);
+            saveState();
+            hideAuthScreen();
+            showToast('Senha alterada!');
           }
         } catch (err) {
-          showToast('Não foi possível salvar os dados localmente.', true);
+          setAuthMessage('Erro: ' + (err && err.message ? err.message : 'não foi possível concluir.'));
+        } finally {
+          submitBtn.textContent = originalLabel;
         }
+      }
+
+      function wireAuthUI() {
+        document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
+        document.getElementById('auth-cancel-btn').addEventListener('click', function () {
+          if (authMode === 'setup' && !lockEnabled) safeStorage.setItem(SKIP_SETUP_KEY, '1');
+          hideAuthScreen();
+        });
+        document.getElementById('header-lock-btn').addEventListener('click', lockNow);
+        document.getElementById('sec-lock-btn').addEventListener('click', lockNow);
+        document.getElementById('sec-create-btn').addEventListener('click', function () {
+          document.getElementById('sync-modal').classList.remove('is-open');
+          showAuthScreen('setup');
+        });
+        document.getElementById('sec-change-btn').addEventListener('click', function () {
+          if (!isUnlocked) return;
+          document.getElementById('sync-modal').classList.remove('is-open');
+          showAuthScreen('change');
+        });
+        updateSecurityUI();
       }
 
       function applySerializablePayload(payload) {
@@ -1241,7 +1758,7 @@
             state.lastUpdatedAt = Number(payload.updatedAt) || Date.now();
             lastKnownRemoteUpdatedAt = Math.max(lastKnownRemoteUpdatedAt, state.lastUpdatedAt);
           }
-          safeStorage.setItem(STORAGE_KEY, JSON.stringify(buildSerializablePayload()));
+          persistLocal();
           return true;
         } finally {
           isApplyingRemoteSnapshot = false;
@@ -1333,6 +1850,12 @@
         reader.onload = function (ev) {
           try {
             const parsed = JSON.parse(String(ev.target.result || ''));
+            if (isEnvelope(parsed)) {
+              ingestIncoming(parsed).then(function (ok) {
+                showToast(ok ? 'Dados importados com sucesso!' : 'Não foi possível abrir o arquivo protegido com a senha atual.', !ok);
+              });
+              return;
+            }
             const dataObj = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
             if (!dataObj || !Array.isArray(dataObj.transactions)) {
               showToast('Arquivo JSON inválido para o FinFlow.', true);
@@ -1378,10 +1901,16 @@
         } catch (e) {}
 
         try {
+          if (safeStorage.getItem(LOCK_FLAG_KEY) === '1') lockEnabled = true;
           const raw = safeStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            applySerializablePayload(parsed);
+            if (isEnvelope(parsed)) {
+              lockEnabled = true;
+              pendingEnvelope = parsed;
+            } else if (!lockEnabled) {
+              applySerializablePayload(parsed);
+            }
           }
         } catch (e) {}
       }
@@ -1441,19 +1970,18 @@
           const remoteData = snap.data();
           const payload = remoteData && remoteData.payload ? remoteData.payload : remoteData;
           const remoteTs = Number((payload && payload.updatedAt) || (remoteData && remoteData.updatedAt) || 0);
-          if (payload && Array.isArray(payload.transactions) && remoteTs > lastKnownRemoteUpdatedAt) {
-            lastKnownRemoteUpdatedAt = remoteTs;
-            applySerializablePayload(payload);
-            renderAll();
-            updateSyncStatusUI('synced', 'Sincronizado em tempo real');
+          if (payload && (isEnvelope(payload) || remoteTs > lastKnownRemoteUpdatedAt)) {
+            ingestIncoming(payload).then(function (ok) {
+              if (ok) updateSyncStatusUI('synced', 'Sincronizado em tempo real');
+            });
           }
         }, function () {});
       }
 
-      function pushStateToRemote() {
+      function pushStateToRemote(storedObj) {
         const docRef = getRemoteDocRef();
-        if (!docRef) return;
-        const payload = buildSerializablePayload();
+        if (!docRef || !storedObj) return;
+        const payload = storedObj;
         setDoc(docRef, {
           updatedAt: payload.updatedAt,
           payload: payload
@@ -1487,6 +2015,7 @@
         const text = await resp.text();
         if (!text || !text.trim()) return null;
         const parsed = JSON.parse(text);
+        if (isEnvelope(parsed)) return parsed;
         return extractPayloadFromExternalJson(parsed);
       }
 
@@ -1507,7 +2036,7 @@
 
         updateSyncStatusUI('syncing', 'Buscando atualizações...');
         let newestPayload = null;
-        let newestTs = lastKnownRemoteUpdatedAt;
+        let newestTs = -1;
         let foundAny = false;
 
         for (let i = 0; i < urlsToTry.length; i++) {
@@ -1516,7 +2045,7 @@
             if (candidate) {
               foundAny = true;
               const candTs = Number(candidate.updatedAt) || 0;
-              if (!newestPayload || candTs >= newestTs) {
+              if (candTs > newestTs) {
                 newestPayload = candidate;
                 newestTs = candTs;
               }
@@ -1525,9 +2054,11 @@
         }
 
         const timeNow = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-        if (newestPayload && newestTs > lastKnownRemoteUpdatedAt) {
-          applySerializablePayload(newestPayload);
-          renderAll();
+        let applied = false;
+        if (newestPayload && (isEnvelope(newestPayload) || newestTs > lastKnownRemoteUpdatedAt)) {
+          applied = await ingestIncoming(newestPayload);
+        }
+        if (applied) {
           updateSyncStatusUI('synced', 'Atualizado às ' + timeNow);
           if (isManual) showToast('Lançamentos atualizados com sucesso!');
         } else if (foundAny) {
@@ -1624,6 +2155,18 @@
         if (getResp.ok) {
           const getJson = await getResp.json();
           if (getJson && getJson.sha) existingSha = getJson.sha;
+          // Proteção: nunca substituir um dados.json protegido por senha por dados abertos
+          if (getJson && getJson.content) {
+            let existingObj = null;
+            try {
+              existingObj = JSON.parse(new TextDecoder().decode(b64ToBytes(String(getJson.content).replace(/\s+/g, ''))));
+            } catch (e) {}
+            let newObj = null;
+            try { newObj = JSON.parse(contentText); } catch (e) {}
+            if (isEnvelope(existingObj) && newObj && !isEnvelope(newObj)) {
+              throw new Error('o arquivo no GitHub está protegido por senha; entre com a senha antes de enviar');
+            }
+          }
         }
 
         const bodyObj = {
@@ -1666,10 +2209,14 @@
         updateGitHubUI('Enviando alterações para ' + ghConfig.owner + '/' + ghConfig.repo + '...', 'syncing');
 
         try {
-          const payload = buildSerializablePayload();
+          if (lockEnabled && !isUnlocked) {
+            throw new Error('app bloqueado; entre com a senha antes de enviar');
+          }
+          await persistChain;
+          const storedObj = await buildStoredObject();
           await upsertGitHubFile(
             ghConfig.dataPath || 'dados.json',
-            JSON.stringify(payload, null, 2),
+            JSON.stringify(storedObj, null, 2),
             'chore(finflow): atualizar ' + (ghConfig.dataPath || 'dados.json') + ' em ' + new Date().toISOString()
           );
 
@@ -2423,11 +2970,7 @@
             syncChannel.onmessage = function (ev) {
               const msg = ev && ev.data;
               if (msg && msg.type === 'state_updated' && msg.payload) {
-                const incomingTs = Number(msg.payload.updatedAt) || 0;
-                if (incomingTs > lastKnownRemoteUpdatedAt) {
-                  applySerializablePayload(msg.payload);
-                  renderAll();
-                }
+                ingestIncoming(msg.payload);
               }
             };
           } catch (e) {}
@@ -2436,12 +2979,7 @@
         window.addEventListener('storage', function (ev) {
           if (ev && ev.key === STORAGE_KEY && ev.newValue) {
             try {
-              const parsed = JSON.parse(ev.newValue);
-              const incomingTs = Number(parsed && parsed.updatedAt) || 0;
-              if (parsed && incomingTs > lastKnownRemoteUpdatedAt) {
-                applySerializablePayload(parsed);
-                renderAll();
-              }
+              ingestIncoming(JSON.parse(ev.newValue));
             } catch (e) {}
           }
         });
@@ -2455,8 +2993,9 @@
           feedInputEl.value = remoteFeedUrl;
         }
 
-        // Busca automaticamente os dados atualizados ao abrir pela URL
-        fetchRemoteFeed(remoteFeedUrl, false);
+        // Verifica senha e busca automaticamente os dados atualizados ao abrir pela URL
+        wireAuthUI();
+        bootAuth();
 
         // Registra o service worker (necessário para instalar como aplicativo)
         if ('serviceWorker' in navigator && location.protocol === 'https:') {
@@ -2528,6 +3067,7 @@
             if (feedbackEl) feedbackEl.classList.add('hidden');
             if (feedInputEl) feedInputEl.value = remoteFeedUrl;
             populateGitHubFormFromConfig();
+            updateSecurityUI();
             syncModal.classList.add('is-open');
           });
         }
