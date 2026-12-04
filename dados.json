@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1796392281260,
+  "updatedAt": 1796392366529,
   "transactions": [
     {
       "id": "tx-1796349009637-nbcf",
@@ -109,7 +109,15 @@
     "currentSaved": 0
   },
   "customCategories": {
-    "expense": [],
+    "expense": [
+      {
+        "id": "condominio_mx91msmc",
+        "label": "Condomínio",
+        "color": "#0ea5e9",
+        "custom": true,
+        "defaultBucket": "essential"
+      }
+    ],
     "income": []
   }
 }
