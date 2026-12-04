@@ -515,7 +515,7 @@
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-white/15">
             <div class="flex items-center gap-3.5">
               <div class="w-11 h-11 rounded-xl bg-blue-600 flex items-center justify-center text-white font-extrabold text-base shrink-0 shadow-sm">
-                FF
+                G$
               </div>
               <div>
                 <div class="flex items-center gap-2 flex-wrap">
@@ -822,7 +822,7 @@
             </div>
             <div>
               <label for="gh-repo" class="block text-[11px] font-semibold text-slate-700 mb-1">Repositório</label>
-              <input type="text" id="gh-repo" placeholder="finflow" class="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <input type="text" id="gh-repo" placeholder="gon-eleni" class="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label for="gh-branch" class="block text-[11px] font-semibold text-slate-700 mb-1">Branch</label>
@@ -1097,10 +1097,12 @@
       'use strict';
 
       // 1. WRAPPER SEGURO DE ARMAZENAMENTO (FALLBACK EM MEMÓRIA PARA IFRAMES RESTRITOS)
-      const STORAGE_KEY = 'finflow_clean_v2';
-      const SYNC_CONFIG_KEY = 'finflow_sync_config_v1';
-      const GH_CONFIG_KEY = 'finflow_github_autopush_v1';
-      const DEFAULT_SYNC_SPACE = 'finflow-josegoncalo220768-prog';
+      const STORAGE_KEY = 'goneleni_data_v2';
+      const SYNC_CONFIG_KEY = 'goneleni_sync_config_v1';
+      const GH_CONFIG_KEY = 'goneleni_github_autopush_v1';
+      const DEFAULT_SYNC_SPACE = 'gon-eleni-josegoncalo220768-prog';
+      const OLD_REPO_NAME = 'finflow';
+      const REPO_NAME = 'gon-eleni';
       const memoryStorage = {};
       let usingMemoryFallback = false;
       let deferredInstallPrompt = null;
@@ -1119,7 +1121,7 @@
         enabled: true,
         includeHtml: true,
         owner: 'josegoncalo220768-prog',
-        repo: 'finflow',
+        repo: REPO_NAME,
         branch: 'main',
         dataPath: 'dados.json',
         token: ''
@@ -1268,9 +1270,34 @@
 
       // ==================== SEGURANÇA: SENHA + CRIPTOGRAFIA (AES-GCM 256 / PBKDF2) ====================
       // Com senha ativa, dados.json e o armazenamento local guardam apenas o conteúdo criptografado.
-      const AUTH_KEY = 'finflow_auth_v1';          // chave lembrada (local ou sessão)
-      const LOCK_FLAG_KEY = 'finflow_lock_enabled'; // este aparelho já viu dados protegidos
-      const SKIP_SETUP_KEY = 'finflow_skip_pwd_setup';
+      const AUTH_KEY = 'goneleni_auth_v1';          // chave lembrada (local ou sessão)
+      const LOCK_FLAG_KEY = 'goneleni_lock_enabled'; // este aparelho já viu dados protegidos
+      const SKIP_SETUP_KEY = 'goneleni_skip_pwd_setup';
+      const ENVELOPE_FORMAT = 'goneleni-enc';
+      const LEGACY_ENVELOPE_FORMATS = ['finflow-enc'];
+
+      // Migra dados salvos com os nomes antigos (finflow_*) para os novos (goneleni_*)
+      (function migrateLegacyStorageKeys() {
+        const pairs = [
+          ['finflow_clean_v2', STORAGE_KEY],
+          ['finflow_sync_config_v1', SYNC_CONFIG_KEY],
+          ['finflow_github_autopush_v1', GH_CONFIG_KEY],
+          ['finflow_auth_v1', AUTH_KEY],
+          ['finflow_lock_enabled', LOCK_FLAG_KEY],
+          ['finflow_skip_pwd_setup', SKIP_SETUP_KEY]
+        ];
+        [function () { return window.localStorage; }, function () { return window.sessionStorage; }].forEach(function (getStore) {
+          try {
+            const store = getStore();
+            if (!store) return;
+            pairs.forEach(function (pair) {
+              const oldVal = store.getItem(pair[0]);
+              if (oldVal !== null && store.getItem(pair[1]) === null) store.setItem(pair[1], oldVal);
+              if (oldVal !== null) store.removeItem(pair[0]);
+            });
+          } catch (e) {}
+        });
+      })();
       const PBKDF2_ITER = 250000;
       let cryptoKey = null;
       let cryptoSalt = null;
@@ -1293,7 +1320,7 @@
         return out;
       }
       function isEnvelope(obj) {
-        return !!(obj && typeof obj === 'object' && obj.format === 'finflow-enc' && obj.data && obj.iv && obj.kdf);
+        return !!(obj && typeof obj === 'object' && (obj.format === ENVELOPE_FORMAT || LEGACY_ENVELOPE_FORMATS.indexOf(obj.format) !== -1) && obj.data && obj.iv && obj.kdf);
       }
       async function deriveKey(password, saltBytes, iterations) {
         const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
@@ -1310,7 +1337,7 @@
         const plain = new TextEncoder().encode(JSON.stringify(payload));
         const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, cryptoKey, plain);
         return {
-          format: 'finflow-enc',
+          format: ENVELOPE_FORMAT,
           v: 1,
           updatedAt: payload.updatedAt,
           kdf: { name: 'PBKDF2', hash: 'SHA-256', iter: cryptoIter, salt: bytesToB64(cryptoSalt) },
@@ -1836,7 +1863,7 @@
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = 'finflow-dados-' + new Date().toISOString().slice(0, 10) + '.json';
+        link.download = 'gon-eleni-dados-' + new Date().toISOString().slice(0, 10) + '.json';
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -1858,7 +1885,7 @@
             }
             const dataObj = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
             if (!dataObj || !Array.isArray(dataObj.transactions)) {
-              showToast('Arquivo JSON inválido para o FinFlow.', true);
+              showToast('Arquivo JSON inválido para o Gon$Eleni.', true);
               return;
             }
             applySerializablePayload(dataObj);
@@ -1893,6 +1920,10 @@
               ghConfig.includeHtml = parsedGh.includeHtml !== false;
               if (parsedGh.owner) ghConfig.owner = String(parsedGh.owner).trim();
               if (parsedGh.repo) ghConfig.repo = String(parsedGh.repo).trim();
+              if (ghConfig.repo === OLD_REPO_NAME) {
+                ghConfig.repo = REPO_NAME;
+                safeStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig));
+              }
               if (parsedGh.branch) ghConfig.branch = String(parsedGh.branch).trim() || 'main';
               if (parsedGh.dataPath) ghConfig.dataPath = String(parsedGh.dataPath).trim() || 'dados.json';
               if (parsedGh.token) ghConfig.token = String(parsedGh.token).trim();
@@ -1953,8 +1984,8 @@
 
       function getRemoteDocRef() {
         if (!firestoreDb || !state.syncCode) return null;
-        const appId = (typeof window.__app_id !== 'undefined' && window.__app_id) ? String(window.__app_id) : 'finflow-app';
-        return doc(firestoreDb, 'artifacts', appId, 'public', 'data', 'finflow_spaces', state.syncCode);
+        const appId = (typeof window.__app_id !== 'undefined' && window.__app_id) ? String(window.__app_id) : 'gon-eleni-app';
+        return doc(firestoreDb, 'artifacts', appId, 'public', 'data', 'goneleni_spaces', state.syncCode);
       }
 
       function subscribeRemoteSync() {
@@ -2217,7 +2248,7 @@
           await upsertGitHubFile(
             ghConfig.dataPath || 'dados.json',
             JSON.stringify(storedObj, null, 2),
-            'chore(finflow): atualizar ' + (ghConfig.dataPath || 'dados.json') + ' em ' + new Date().toISOString()
+            'chore(gon-eleni): atualizar ' + (ghConfig.dataPath || 'dados.json') + ' em ' + new Date().toISOString()
           );
 
           const timeNow = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
@@ -2618,7 +2649,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'finflow-' + state.currentYear + '-' + String(state.currentMonth + 1).padStart(2, '0') + '.csv';
+        a.download = 'gon-eleni-' + state.currentYear + '-' + String(state.currentMonth + 1).padStart(2, '0') + '.csv';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -2966,7 +2997,7 @@
 
         if (typeof window.BroadcastChannel === 'function') {
           try {
-            syncChannel = new BroadcastChannel('finflow_auto_sync_channel');
+            syncChannel = new BroadcastChannel('goneleni_auto_sync_channel');
             syncChannel.onmessage = function (ev) {
               const msg = ev && ev.data;
               if (msg && msg.type === 'state_updated' && msg.payload) {
