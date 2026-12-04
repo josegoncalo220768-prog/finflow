@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1796392483074,
+  "updatedAt": 1796392493589,
   "transactions": [
     {
       "id": "tx-1796349009637-nbcf",
@@ -123,20 +123,6 @@
         "color": "#0ea5e9",
         "custom": true,
         "defaultBucket": "essential"
-      },
-      {
-        "id": "cartao_de_credito_mx91ob3d",
-        "label": "Cartão de Crédito",
-        "color": "#0ea5e9",
-        "custom": true,
-        "defaultBucket": "essential"
-      },
-      {
-        "id": "aplicacao_mx91pajo",
-        "label": "Aplicação",
-        "color": "#0ea5e9",
-        "custom": true,
-        "defaultBucket": "savings"
       }
     ],
     "income": []
