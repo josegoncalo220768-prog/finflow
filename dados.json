@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1796393351049,
+  "updatedAt": 1796393497119,
   "transactions": [],
   "goals": [],
   "emergencyReserve": {
@@ -24,6 +24,13 @@
         "defaultBucket": "essential"
       }
     ],
-    "income": []
+    "income": [
+      {
+        "id": "pro_labore_mx92b0zi",
+        "label": "Pró-Labore",
+        "color": "#0ea5e9",
+        "custom": true
+      }
+    ]
   }
 }
