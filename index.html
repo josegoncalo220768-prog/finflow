@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#2563eb" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -19,6 +19,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     /* Estilos base e fallback caso o CDN externo demore ou seja restrito */
+    html, body {
+      max-width: 100%;
+      overflow-x: clip;
+    }
+    .no-scrollbar { scrollbar-width: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .mobile-tabbar { padding-bottom: env(safe-area-inset-bottom); }
+    .mobile-main-pad { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+    @media (min-width: 640px) { .mobile-main-pad { padding-bottom: 2rem; } }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background-color: #f8fafc;
@@ -79,6 +88,7 @@
       }
       header,
       footer,
+      #mobile-tabbar,
       #auth-screen,
       #toast-container,
       #reports-charts-grid,
@@ -107,7 +117,7 @@
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
 
   <!-- Notificações Flutuantes (Toast) -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-24 left-4 right-4 sm:bottom-5 sm:left-auto sm:right-5 z-[70] flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
 
   <!-- ==================== TELA DE LOGIN / SENHA ==================== -->
   <div id="auth-screen" class="auth-screen is-open" role="dialog" aria-modal="true" aria-labelledby="auth-title">
@@ -155,31 +165,31 @@
   </div>
 
   <!-- Cabeçalho Superior -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm" style="padding-top: env(safe-area-inset-top)">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-0 sm:h-16 flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3">
       <!-- Marca -->
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-sm shrink-0">
+      <div class="order-1 flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-sm shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5M18 12a2 2 0 0 0 0 4h4v-4h-4z"/>
           </svg>
         </div>
-        <div>
-          <span class="text-lg font-extrabold tracking-tight text-slate-900">Gon$<span class="text-blue-600">Eleni</span></span>
+        <div class="min-w-0">
+          <span class="block text-base sm:text-lg font-extrabold tracking-tight text-slate-900 truncate">Gon$<span class="text-blue-600">Eleni</span></span>
           <p class="text-[11px] text-slate-500 hidden sm:block leading-none">Controle &amp; Planejamento Pessoal</p>
         </div>
       </div>
 
-      <!-- Seletor de Período e Botão Principal -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <button type="button" id="install-pwa-btn" title="Instalar aplicativo no aparelho" class="hidden inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+      <!-- Ações (instalar, sair, configurações) -->
+      <div class="order-2 ml-auto flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" id="install-pwa-btn" title="Instalar aplicativo no aparelho" aria-label="Instalar aplicativo" class="hidden inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold p-2.5 md:px-3 rounded-xl shadow-sm transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
           </svg>
           <span class="hidden md:inline">Instalar App</span>
         </button>
 
-        <button type="button" id="header-lock-btn" title="Bloquear (sair)" class="hidden inline-flex items-center gap-1.5 bg-slate-100 hover:bg-white border border-slate-200 text-slate-700 text-xs font-semibold px-3 py-2.5 rounded-xl transition cursor-pointer">
+        <button type="button" id="header-lock-btn" title="Bloquear (sair)" aria-label="Sair" class="hidden inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-white border border-slate-200 text-slate-700 text-xs font-semibold p-2.5 md:px-3 rounded-xl transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path stroke-linecap="round" d="M8 10V7a4 4 0 018 0v3"/></svg>
           <span class="hidden md:inline">Sair</span>
         </button>
@@ -188,29 +198,30 @@
           <span id="sync-status-dot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white"></span>
           <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.3 4.3c.4-1.7 2.9-1.7 3.4 0a1.7 1.7 0 002.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 001 2.5c1.8.4 1.8 2.9 0 3.4a1.7 1.7 0 00-1 2.6c.9 1.5-.9 3.3-2.4 2.4a1.7 1.7 0 00-2.6 1c-.4 1.8-2.9 1.8-3.4 0a1.7 1.7 0 00-2.5-1c-1.6.9-3.3-.9-2.4-2.4a1.7 1.7 0 00-1.1-2.6c-1.7-.4-1.7-2.9 0-3.4a1.7 1.7 0 001.1-2.5c-.9-1.6.8-3.3 2.4-2.4a1.7 1.7 0 002.5-1.1z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
+      </div>
 
-        <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
-          <button type="button" id="prev-month-btn" title="Mês anterior" class="p-2 rounded-lg text-slate-600 hover:bg-white hover:text-slate-900 transition cursor-pointer">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-          </button>
-          <span id="current-period-label" class="px-2 sm:px-3 text-xs sm:text-sm font-semibold text-slate-800 min-w-[115px] sm:min-w-[140px] text-center capitalize">
-            Dezembro 2026
-          </span>
-          <button type="button" id="next-month-btn" title="Próximo mês" class="p-2 rounded-lg text-slate-600 hover:bg-white hover:text-slate-900 transition cursor-pointer">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-          </button>
-        </div>
+      <!-- Botão principal: ícone no celular, texto no computador -->
+      <button type="button" id="header-new-tx-btn" aria-label="Novo lançamento" class="order-3 sm:order-4 inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-semibold p-2.5 sm:px-4 rounded-xl shadow-sm transition cursor-pointer shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        <span class="hidden sm:inline">Novo Lançamento</span>
+      </button>
 
-        <button type="button" id="header-new-tx-btn" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-3.5 sm:px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          <span class="hidden sm:inline">Novo Lançamento</span>
-          <span class="sm:hidden">Novo</span>
+      <!-- Seletor de Período: linha inteira no celular -->
+      <div class="order-4 sm:order-3 w-full sm:w-auto flex items-center justify-between bg-slate-100 rounded-xl p-1 border border-slate-200">
+        <button type="button" id="prev-month-btn" title="Mês anterior" aria-label="Mês anterior" class="p-2 rounded-lg text-slate-600 hover:bg-white hover:text-slate-900 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <span id="current-period-label" class="flex-1 sm:flex-none px-2 sm:px-3 text-sm font-semibold text-slate-800 sm:min-w-[150px] text-center whitespace-nowrap">
+          Dezembro de 2026
+        </span>
+        <button type="button" id="next-month-btn" title="Próximo mês" aria-label="Próximo mês" class="p-2 rounded-lg text-slate-600 hover:bg-white hover:text-slate-900 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
         </button>
       </div>
     </div>
 
-    <!-- Navegação por Abas -->
-    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-1 sm:gap-2 overflow-x-auto border-t border-slate-100">
+    <!-- Navegação por Abas (computador / tablet) -->
+    <nav class="hidden sm:flex max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 gap-1 sm:gap-2 overflow-x-auto no-scrollbar border-t border-slate-100">
       <button type="button" data-tab="dashboard" class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-blue-600 text-blue-600 whitespace-nowrap transition cursor-pointer">
         <span>Painel Geral</span>
       </button>
@@ -231,8 +242,9 @@
     </nav>
   </header>
 
+
   <!-- Conteúdo Principal -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 mobile-main-pad min-w-0">
 
     <!-- ==================== ABA 1: PAINEL GERAL ==================== -->
     <section id="tab-dashboard" class="tab-panel is-active space-y-6">
@@ -404,7 +416,9 @@
 
       <!-- Tabela de Lançamentos -->
       <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
+        <!-- Celular: cartões -->
+        <div id="transactions-cards" class="sm:hidden divide-y divide-slate-100"></div>
+        <div class="hidden sm:block overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -609,7 +623,9 @@
         </div>
 
         <!-- Tabela Cronológica de Extrato Bancário (Ledger) -->
-        <div class="overflow-x-auto">
+        <!-- Celular: cartões -->
+        <div id="bank-statement-cards" class="sm:hidden print:hidden divide-y divide-slate-100"></div>
+        <div class="hidden sm:block print:block overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-100/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
@@ -757,8 +773,34 @@
     </section>
   </main>
 
+
+  <!-- Barra de abas inferior (celular) -->
+  <nav id="mobile-tabbar" class="mobile-tabbar sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 grid grid-cols-5">
+    <button type="button" data-tab="dashboard" class="tab-btn-m relative flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-[10px] font-semibold text-blue-600 transition cursor-pointer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10"/></svg>
+      <span class="leading-tight">Painel</span>
+    </button>
+    <button type="button" data-tab="transactions" class="tab-btn-m relative flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-[10px] font-semibold text-slate-500 transition cursor-pointer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <span class="leading-tight">Lançamentos</span>
+      <span id="nav-tx-badge-m" class="absolute top-1 left-1/2 ml-2 min-w-[16px] h-4 px-1 rounded-full bg-blue-600 text-white text-[9px] font-bold leading-4 text-center">0</span>
+    </button>
+    <button type="button" data-tab="goals" class="tab-btn-m relative flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-[10px] font-semibold text-slate-500 transition cursor-pointer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+      <span class="leading-tight">Metas</span>
+    </button>
+    <button type="button" data-tab="reports" class="tab-btn-m relative flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-[10px] font-semibold text-slate-500 transition cursor-pointer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg>
+      <span class="leading-tight">Relatórios</span>
+    </button>
+    <button type="button" data-tab="categories" class="tab-btn-m relative flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-[10px] font-semibold text-slate-500 transition cursor-pointer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M3 11.5V4a1 1 0 011-1h7.5l9 9-8.5 8.5-9-9z"/></svg>
+      <span class="leading-tight">Categorias</span>
+    </button>
+  </nav>
+
   <!-- Rodapé -->
-  <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-6 lg:px-8 mt-auto">
+  <footer class="hidden sm:block bg-white border-t border-slate-200 py-4 px-4 sm:px-6 lg:px-8 mt-auto">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
       <span><strong>Gon$Eleni</strong> — Planejamento Financeiro Pessoal &amp; App Instalável (PWA)</span>
       <span id="storage-mode-indicator">Sincronização automática ativa</span>
@@ -2639,9 +2681,14 @@
       function renderPeriodHeader() {
         const dateObj = new Date(state.currentYear, state.currentMonth, 1);
         const label = dateObj.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-        document.getElementById('current-period-label').textContent = label;
+        document.getElementById('current-period-label').textContent = label.charAt(0).toUpperCase() + label.slice(1);
         const monthTxs = getMonthTransactions(state.currentYear, state.currentMonth);
         document.getElementById('nav-tx-badge').textContent = String(monthTxs.length);
+        const mBadge = document.getElementById('nav-tx-badge-m');
+        if (mBadge) {
+          mBadge.textContent = String(monthTxs.length);
+          mBadge.classList.toggle('hidden', monthTxs.length === 0);
+        }
         const totalCats = (CATEGORIES.expense || []).length + (CATEGORIES.income || []).length;
         const catBadge = document.getElementById('nav-cat-badge');
         if (catBadge) catBadge.textContent = String(totalCats);
@@ -2846,10 +2893,37 @@
           })
           .sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
 
+        const cardsEl = document.getElementById('transactions-cards');
         if (!filtered.length) {
           tbody.innerHTML = '';
+          if (cardsEl) cardsEl.innerHTML = '';
           emptyState.classList.remove('hidden');
           return;
+        }
+        if (cardsEl) {
+          cardsEl.innerHTML = filtered.map(function (tx) {
+            const isIncome = tx.type === 'income';
+            const cat = getCategoryInfo(tx.type, tx.category);
+            const classification = isIncome ? 'Receita' : getBucketLabel(tx.bucket || cat.defaultBucket);
+            return (
+              '<div class="px-4 py-3">' +
+                '<div class="flex items-start justify-between gap-3">' +
+                  '<div class="min-w-0">' +
+                    '<p class="text-sm font-semibold text-slate-800 break-words">' + escapeHtml(tx.description) + '</p>' +
+                    '<p class="text-xs text-slate-500">' + formatDateBR(tx.date) + ' • ' + escapeHtml(cat.label) + '</p>' +
+                    '<p class="text-[11px] text-slate-400">' + classification + (tx.note ? ' • ' + escapeHtml(tx.note) : '') + '</p>' +
+                  '</div>' +
+                  '<span class="text-sm font-extrabold tabular-nums whitespace-nowrap ' + (isIncome ? 'text-emerald-600' : 'text-rose-600') + '">' +
+                    (isIncome ? '+ ' : '- ') + formatBRL(tx.amount) +
+                  '</span>' +
+                '</div>' +
+                '<div class="flex justify-end gap-2 mt-2">' +
+                  '<button type="button" data-edit-tx="' + tx.id + '" class="px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition cursor-pointer">Editar</button>' +
+                  '<button type="button" data-del-tx="' + tx.id + '" class="px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg transition cursor-pointer">Excluir</button>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
         }
 
         emptyState.classList.add('hidden');
@@ -3086,8 +3160,10 @@
           visibleRows.reverse();
         }
 
+        const stmtCards = document.getElementById('bank-statement-cards');
         if (!visibleRows.length) {
           tbody.innerHTML = '';
+          if (stmtCards) stmtCards.innerHTML = '';
           emptyEl.classList.remove('hidden');
           if (counterEl) counterEl.textContent = '0 lançamentos listados';
           return;
@@ -3095,6 +3171,31 @@
 
         emptyEl.classList.add('hidden');
         if (counterEl) counterEl.textContent = visibleRows.length + (visibleRows.length === 1 ? ' lançamento listado' : ' lançamentos listados');
+
+        if (stmtCards) {
+          stmtCards.innerHTML = visibleRows.map(function (item) {
+            const tx = item.tx;
+            const isIncome = tx.type === 'income';
+            const cat = getCategoryInfo(tx.type, tx.category);
+            return (
+              '<div class="px-4 py-3">' +
+                '<div class="flex items-start justify-between gap-3">' +
+                  '<div class="min-w-0">' +
+                    '<p class="text-sm font-semibold text-slate-800 break-words">' + escapeHtml(tx.description) + '</p>' +
+                    '<p class="text-xs text-slate-500">' + formatDateBR(tx.date) + ' • ' + escapeHtml(cat.label) + (tx.note ? ' • ' + escapeHtml(tx.note) : '') + '</p>' +
+                  '</div>' +
+                  '<span class="text-sm font-bold tabular-nums whitespace-nowrap ' + (isIncome ? 'text-emerald-600' : 'text-rose-600') + '">' +
+                    (isIncome ? '+ ' : '- ') + formatBRL(tx.amount) +
+                  '</span>' +
+                '</div>' +
+                '<div class="flex justify-between text-[11px] text-slate-400 mt-1">' +
+                  '<span>Doc. ' + String(tx.id || '').slice(-6).toUpperCase() + '</span>' +
+                  '<span>Saldo: <strong class="text-slate-700 tabular-nums">' + formatBRL(item.runningBalance) + '</strong></span>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
 
         tbody.innerHTML = visibleRows.map(function (item) {
           const tx = item.tx;
@@ -3331,6 +3432,12 @@
               ? 'tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-blue-600 text-blue-600 whitespace-nowrap transition cursor-pointer'
               : 'tab-btn flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition cursor-pointer';
           });
+          document.querySelectorAll('.tab-btn-m').forEach(function (btn) {
+            const isActive = btn.getAttribute('data-tab') === tabName;
+            btn.classList.toggle('text-blue-600', isActive);
+            btn.classList.toggle('text-slate-500', !isActive);
+          });
+          window.scrollTo(0, 0);
           document.querySelectorAll('.tab-panel').forEach(function (panel) {
             const isTarget = panel.id === 'tab-' + tabName;
             panel.classList.toggle('is-active', isTarget);
@@ -3442,7 +3549,7 @@
         });
 
         // Abas
-        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        document.querySelectorAll('.tab-btn, .tab-btn-m').forEach(function (btn) {
           btn.addEventListener('click', function () {
             switchTab(btn.getAttribute('data-tab'));
           });
@@ -3679,6 +3786,26 @@
         });
 
         // Delegação de eventos na tabela de lançamentos (Editar / Excluir)
+        document.getElementById('transactions-cards').addEventListener('click', function (e) {
+          const editBtn = e.target.closest('[data-edit-tx]');
+          const delBtn = e.target.closest('[data-del-tx]');
+          const target = editBtn || delBtn;
+          if (!target) return;
+          // reaproveita o mesmo tratamento da tabela
+          document.getElementById('transactions-table-body').dispatchEvent(new CustomEvent('tx-action', { detail: target }));
+        });
+        document.getElementById('transactions-table-body').addEventListener('tx-action', function (e) {
+          const t = e.detail;
+          if (t.hasAttribute('data-edit-tx')) {
+            openTransactionModal(t.getAttribute('data-edit-tx'));
+          } else if (t.hasAttribute('data-del-tx')) {
+            const txId = t.getAttribute('data-del-tx');
+            state.transactions = state.transactions.filter(function (x) { return x.id !== txId; });
+            saveState();
+            renderAll();
+            showToast('Lançamento excluído.');
+          }
+        });
         document.getElementById('transactions-table-body').addEventListener('click', function (e) {
           const editBtn = e.target.closest('[data-edit-tx]');
           if (editBtn) {
